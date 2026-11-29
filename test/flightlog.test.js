@@ -17,11 +17,11 @@ function ready(id = null, cfg = {}, rand = () => 0.5) {
   return game;
 }
 
-/** Autopiloten i övningar; i fri flygning 150 W i 60 drag och sedan 50 W tills den landat. */
+/** Autopiloten i övningar; i fri flygning 150 W i 60 drag och sedan 30 W tills den landat. */
 function pilot() {
   const auto = autopilot();
   let n = 0;
-  return (s) => (s.step ? auto(s) : n++ < 60 ? 150 : 50);
+  return (s) => (s.step ? auto(s) : n++ < 60 ? 150 : 30);
 }
 
 function memoryStorage() {
@@ -129,8 +129,9 @@ test('texten går att läsa tillbaka, även med annan text runt omkring', () => 
   assert.deepEqual(log.program, { kind: 'exercise', id: 'first-lift' });
   assert.equal(log.helicopter, 'school');
   assert.deepEqual(log.player, { name: 'Kim', klass: 'Vuxen' });
-  assert.equal(log.cfg.H_air, DEFAULT_CONFIG.H_air);
-  assert.equal(log.cfg.weightMode, 'linear');
+  assert.equal(log.cfg.liftWkg, 0.75); // skolhelikopterns datablad
+  assert.equal(log.cfg.G, 11);
+  assert.equal(log.cfg.ceiling, 2097);
   assert.equal(log.game.groundEndS, DEFAULT_CONFIG.groundEndS);
   assert.equal(log.header['källa'], 'USB');
   assert.equal(log.end.reason, 'passed');

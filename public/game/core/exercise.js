@@ -12,7 +12,7 @@
 //   { type: 'freefall', from, gate, floor, reps? }    sluta dra ovanför `from`, hämta upp först
 //                                                     under `gate` men före `floor`, reps gånger
 //   { type: 'winch', at, tol, holdS, load }           hovra medan vinschen går; sedan väger
-//                                                     helikoptern `load` (andel av kroppsvikten) mer
+//                                                     helikoptern `load` kg mer (mot sin riktiga vikt)
 //   { type: 'engineout', at, tol, cutAfter, drop, floor }  hovra tills motorn stannar (efter
 //                                                     cutAfter [min, max] s i bandet), fall `drop` m,
 //                                                     hämta upp före `floor` när motorn går igen
@@ -115,7 +115,7 @@ export const EXERCISES = [
     goal: 'Hovra kring 150 m medan vinschen hämtar sandsäcken, landa sedan mjukt med lasten',
     maxS: 360,
     steps: [
-      { type: 'winch', at: 150, tol: 40, holdS: 15, load: 0.2 },
+      { type: 'winch', at: 150, tol: 40, holdS: 15, load: 25 }, // sandsäck på 25 kg
       { type: 'land', maxSpeed: 2 },
     ],
   },

@@ -44,12 +44,14 @@ export class ResultScreen {
    * @param {{name,h,passed}[]} info.peaks   (results.js peaksAround)
    * @param {string} info.verdict
    * @param {boolean} info.showRaw
+   * @param {string|null} [info.note]    t.ex. att räddningshelikoptern väntar (physics-plan.md §4)
+   * @param {string|null} [info.kicker]  rubriken när det inte blev något rekord
    */
-  showFlight(result, { record, rank, total, peaks, verdict, showRaw }) {
+  showFlight(result, { record, rank, total, peaks, verdict, showRaw, note = null, kicker = null }) {
     const e = this.el;
     this.#reset();
     e.kicker.classList.toggle('record', Boolean(record));
-    e.kickerText.textContent = record ? RECORDS[record] : result.name ? `Bra flygat, ${result.name}!` : 'Bra flygat!';
+    e.kickerText.textContent = record ? RECORDS[record] : kicker ?? (result.name ? `Bra flygat, ${result.name}!` : 'Bra flygat!');
     e.height.textContent = `${fmtM(result.hMax)} m`;
     e.verdict.textContent = verdictLines(verdict);
     const s = result.stats;
@@ -85,6 +87,7 @@ export class ResultScreen {
         : [Object.assign(document.createElement('li'), { className: 'empty', textContent: 'Inga toppar i listan' })])
     );
     e.next.textContent = 'Till topplistan';
+    this.#note(note);
     // Placeringen och vad procenten betyder står under knapparna, så att panelen bara har de fyra siffrorna
     const place = result.klass ? `Placering ${rank} av ${total} i klassen` : `Placering ${rank} av ${total}`;
     const unit = showRaw ? null : 'effekten i procent av din lyfteffekt';

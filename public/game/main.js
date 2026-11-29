@@ -1,13 +1,13 @@
 // Kopplar ihop spelet: datakälla → spel (fysik) → rendering och instrument.
 
-import { loadConfig, saveConfig, resetConfig, sanitize, liftPower, classForAge, CLASSES, MIN_AGE, MAX_AGE, MIN_MASS, MAX_MASS } from './core/config.js';
+import { loadConfig, saveConfig, resetConfig, sanitize, classForAge, CLASSES, MIN_AGE, MAX_AGE, MIN_MASS, MAX_MASS } from './core/config.js';
 import { Game } from './core/game.js';
 import { Engine } from './core/engine.js';
 import { Leaderboard } from './core/leaderboard.js';
 import { Progress, dayOf, formatFlightTime } from './core/progress.js';
 import { EXERCISES, stepGuides, starText, starGuide, describeResults } from './core/exercise.js';
 import { LESSONS, EXAM, GRADES, FIRST_ALARM, careerState, findProgram } from './core/lessons.js';
-import { getHelicopter, INSTRUCTOR_LIVERY } from './core/helicopters.js';
+import { getHelicopter, freeFlightHelicopter, liftPower, KEBNEKAISE_M, INSTRUCTOR_LIVERY } from './core/helicopters.js';
 import { peaksAround, heightVerdict, recordKind } from './core/results.js';
 import { autopilot } from './core/autopilot.js';
 import { Rotor } from './view/rotor.js';
@@ -41,6 +41,7 @@ const game = new Game(cfg);
 const rotor = new Rotor();
 const attractRotor = new Rotor(); // startskärmens demotur har en egen rotor; den riktiga följer ergen
 const ATTRACT_LIFT = 1.4; // demoturens rotorvarv, som effekt/P0
+const ATTRACT_P0 = 60; // W: lyfteffekten rotorn och ljudet räknas mot innan någon har skrivit in sig
 let attractStart = now();
 const renderer = new GameRenderer(document.getElementById('scene'));
 const ui = new GameUI();
@@ -158,11 +159,11 @@ function onStatus(status) {
 
 const connected = () => source?.status.state === 'connected';
 
-/** Deltagarens egen helikopter i fri flygning: räddningshelikoptern efter uppflygningen. */
-function ownHelicopter(name) {
+/** Om deltagaren flyger räddningshelikoptern i fri flygning: efter uppflygningen eller Kebnekaise i skolhelikoptern. */
+function hasRescue(name) {
   const trimmed = String(name ?? '').trim();
   const profile = trimmed ? savedProgress.profile(trimmed) : null;
-  return profile && profile.grade !== 'aspirant' ? getHelicopter('rescue') : null;
+  return Boolean(profile && (profile.grade !== 'aspirant' || profile.rescue));
 }
 
 // ?demo: Mock-källan flyger en demospelare (80 kg) utan erg. Fri flygning följer
@@ -264,7 +265,7 @@ function renderMenu() {
   const profile = progress().profile(name);
   const c = career();
   const junior = profile.grade !== 'aspirant';
-  game.setOwnHelicopter(junior ? getHelicopter('rescue') : null);
+  game.setRescue(junior || profile.rescue);
   parkedLivery = junior ? null : getHelicopter('rescue').livery;
   game.suggest(c.suggestion);
   const days = progress().daysThisWeek(name, Date.now());
@@ -319,6 +320,7 @@ function recordFlight(result) {
       status: ex?.status,
       flightS: result.duration,
       moments: (ex?.moments ?? []).map((m) => ({ ...m, summary: describeResults(m.results) })),
+      rescue: !ex && result.reason === 'ceiling', // Kebnekaise i skolhelikoptern
     },
     Date.now()
   );
@@ -359,6 +361,8 @@ game.on('finish', (result) => {
     return; // övningar hamnar inte på topplistan
   }
   const anonymous = game.player.anonymous;
+  const ceiling = result.reason === 'ceiling'; // Kebnekaise i skolhelikoptern (physics-plan.md §4)
+  if (ceiling && !anonymous) game.setRescue(true); // "Flyg igen" tar räddningshelikoptern
   const { entry } = board.add(result);
   const classRank = board.classRank(entry);
   todayBest = board.todayBest(Date.now(), result.klass);
@@ -375,10 +379,20 @@ game.on('finish', (result) => {
     rank: classRank.rank,
     total: classRank.total,
     peaks: peaksAround(result.hMax, cfg.milestones),
-    verdict: heightVerdict(result.hMax, cfg.milestones),
+    verdict: ceiling ? 'Du nådde Kebnekaise – taket för skolhelikoptern.' : heightVerdict(result.hMax, cfg.milestones),
     showRaw: cfg.showRawWatts,
+    note: ceiling ? rescueNote(anonymous) : null,
+    kicker: ceiling ? 'Godkänd för räddningshelikoptern!' : null,
   });
 });
+
+/** Beskedet när någon når skolhelikopterns tak (physics-plan.md §4). */
+function rescueNote(anonymous) {
+  const base = `På ${fmtM(KEBNEKAISE_M)} m kräver skolhelikoptern lika mycket som räddningshelikoptern vid havet, så du orkar lyfta den.`;
+  return anonymous
+    ? `${base} Skriv ditt namn nästa gång, så väntar den på dig.`
+    : `${base} Nästa gång flyger du den: den är tyngre, men den har inget tak.`;
+}
 
 // --- Formulär och knappar ---------------------------------------------------------
 
@@ -407,17 +421,25 @@ ui.el.setupForm.addEventListener('submit', (e) => {
   const data = ui.takeSetup();
   if (!connected()) return ui.setupError('Anslut ergen först');
   anonymousProgress = new Progress(null);
-  game.setOwnHelicopter(ownHelicopter(data.name));
+  game.setRescue(hasRescue(data.name));
   ui.setupError(game.submitSetup(data));
 });
 
-/** Klassen efter åldern, och lyfteffekten i watt när råa watt är påslaget (spec §6). */
+/**
+ * Klassen efter åldern, och lyfteffekten i watt när råa watt är påslaget (spec §6): för
+ * skolhelikoptern i Fjällräddaren, annars för helikoptern deltagaren flyger fri flygning med.
+ */
 function updateSetupPreview() {
   const age = Number(ui.el.age.value);
-  ui.setKlass(ui.el.age.value.trim() && Number.isInteger(age) && age >= MIN_AGE && age <= MAX_AGE ? CLASSES.find((c) => c.name === classForAge(age)) : null);
+  const validAge = ui.el.age.value.trim() && Number.isInteger(age) && age >= MIN_AGE && age <= MAX_AGE;
+  ui.setKlass(validAge ? CLASSES.find((c) => c.name === classForAge(age)) : null);
   const mass = Number(ui.el.mass.value);
   const valid = ui.el.mass.value.trim() && Number.isInteger(mass) && mass >= MIN_MASS && mass <= MAX_MASS;
-  ui.setLiftPower(cfg.showRawWatts ? (valid ? `${Math.round(liftPower(cfg, mass))} W` : '– W') : null);
+  const heli =
+    game.mode === 'career'
+      ? getHelicopter('school')
+      : freeFlightHelicopter({ klass: validAge ? classForAge(age) : null, rescue: hasRescue(ui.el.name.value) });
+  ui.setLiftPower(cfg.showRawWatts ? (valid ? `${Math.round(liftPower(heli, mass))} W` : '– W') : null);
 }
 
 // Resultatet: Flyg igen, Till topplistan/menyn, eller ett tryck på skärmen.
@@ -608,7 +630,7 @@ function frame() {
     }
   }
 
-  const P0 = f?.P0 ?? (game.player ? liftPower(cfg, game.player.mass) : cfg.P_ref);
+  const P0 = f?.P0 ?? (game.player ? liftPower(game.helicopter ?? game.ownHelicopter, game.player.mass) : ATTRACT_P0);
   const run = game.state === 'FLYING' ? game.run : null;
   const guides = stepGuides(run?.step, f?.t);
   const rings = run?.step?.type === 'rings'; // ringbanan flygs framåt i jämn fart
@@ -782,7 +804,7 @@ const STEP_LEADS = {
   above: 'Ligg strax ovanför linjen. Hamnar du under står klockan bara still.',
   hover: 'Stabil höjd och jämna drag ger fler stjärnor.',
   winch: 'Häng kvar i bandet medan vinschen arbetar.',
-  land: 'Dra lugnt, lite under hovringen. Luftkudden nära marken tar emot – sluta bara inte dra helt.',
+  land: 'Dra lugnt, strax under hovringen. Nära marken bär luften under rotorn mer och tar emot – sluta bara inte dra helt.',
   freefall: 'Låt den falla fritt och fånga upp den i zonen.',
   engineout: 'Motorn kan stanna när som helst. Var beredd att fånga upp.',
   follow: 'Ligg i nivå med instruktörens helikopter.',

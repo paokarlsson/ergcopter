@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DEFAULT_CONFIG } from '../public/game/core/config.js';
 import { Flight } from '../public/game/core/physics.js';
 import { EXERCISES, ExerciseRun, getExercise, starGuide } from '../public/game/core/exercise.js';
-import { getHelicopter, helicopterConfig } from '../public/game/core/helicopters.js';
+import { getHelicopter, helicopterConfig, KEBNEKAISE_M } from '../public/game/core/helicopters.js';
 import { LESSONS, EXAM } from '../public/game/core/lessons.js';
 import { runExercise } from '../public/game/core/sim.js';
 import { autopilot } from '../public/game/core/autopilot.js';
@@ -27,19 +27,19 @@ test('skolhelikoptern: ingen fallbroms, faller som i fri flygning', () => {
   assert.ok(f.v < -20);
 });
 
-test('skolhelikoptern: stiger inte över taket', () => {
+test('skolhelikoptern: stiger inte över taket vid Kebnekaise', () => {
   const f = new Flight(school, 80);
   for (let i = 0; i < 20 * 600; i++) f.step(f.P0 * 3);
-  assert.equal(f.hMax, 1500);
-  assert.equal(f.h, 1500);
-  for (let i = 0; i < 20 * 2; i++) f.step(0);
-  assert.ok(f.h < 1500, 'kan sjunka från taket');
+  assert.equal(f.hMax, KEBNEKAISE_M);
+  assert.equal(f.h, KEBNEKAISE_M);
+  for (let i = 0; i < 20 * 3; i++) f.step(0);
+  assert.ok(f.h < KEBNEKAISE_M, 'kan sjunka från taket');
 });
 
-test('utan tak är fysiken som förut', () => {
-  const f = new Flight(DEFAULT_CONFIG, 80);
+test('utan tak, som för barn, stiger skolhelikoptern förbi Kebnekaise', () => {
+  const f = new Flight({ ...school, ceiling: 0 }, 80);
   for (let i = 0; i < 20 * 600; i++) f.step(f.P0 * 3);
-  assert.ok(f.hMax > 1500);
+  assert.ok(f.hMax > KEBNEKAISE_M);
 });
 
 test('sättningen registreras med farten', () => {
@@ -221,8 +221,8 @@ test('motorstopp: dragen gör ingenting medan motorn står, och uppflygningen un
 test('sandsäcken gör helikoptern tyngre tills momentet är slut', () => {
   const f = new Flight(school, 80);
   const P0 = f.P0;
-  f.setLoad(0.2);
-  assert.ok(Math.abs(f.P0 - P0 * 1.2) < 1e-9);
+  f.setLoad(25); // kg, mot skolhelikopterns 620 kg
+  assert.ok(Math.abs(f.P0 - P0 * (645 / 620) ** 1.5) < 1e-9);
   const run = runExercise(school, 80, getExercise('sandbag'), autopilot());
   assert.equal(run.status, 'passed', run.failReason);
 });

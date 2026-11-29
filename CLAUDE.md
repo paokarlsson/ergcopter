@@ -4,6 +4,7 @@ Ergcopter är ett helikopterspel som drivs av en Concept2 SkiErg: effekten från
 
 - `spec.md` beskriver grundspelet: datakälla, signal, fysik, spelflöde, UI och standardvärden (§12).
 - `plan.md` beskriver Fjällräddaren och byggordningen (§8).
+- `physics-plan.md` beskriver den riktiga fysiken: besluten, helikoptrarnas datablad och vem som flyger vad.
 
 Uppdatera dem när beteendet ändras. Kommentarer i koden hänvisar till dem, till exempel `(spec §5)` eller `(plan.md §3)`.
 
@@ -12,7 +13,7 @@ Uppdatera dem när beteendet ändras. Kommentarer i koden hänvisar till dem, ti
 ```sh
 npm test                          # alla tester (node --test), inga beroenden
 node --test test/physics.test.js  # en testfil
-npm run simulate                  # strategisimulatorn: maxhöjder med aktuella parametrar
+npm run simulate                  # strategisimulatorn: maxhöjder i båda helikoptrarna (--set namn=värde provar ett annat datablad)
 npm run exercises                 # övningar, lektioner och uppflygningen headless med autopilot
 npm run flightlog -- logg.txt     # läser en flyglogg och spelar upp den (--set namn=värde provar andra parametrar)
 node server.js                    # http://localhost:3000 (PORT=… för annan port)
@@ -44,18 +45,18 @@ public/                  allt som publiceras, statiska filer utan byggsteg
     main.js              kopplar ihop allt: källa → spel → rendering, knappar, tangenter, loop
     game.css
     core/                ren logik utan DOM, testbar headless
-      config.js          alla parametrar: DEFAULT_CONFIG, CONFIG_SCHEMA, sanitize
-      physics.js         fysikmodellen: rotor, lyftkraft och tyngd (spec §5)
+      config.js          inställningarna: DEFAULT_CONFIG, CONFIG_SCHEMA, sanitize (inga fysikparametrar)
+      physics.js         fysikmodellen: standardatmosfären, motorn, markeffekten, rotorn, lyftkraft och tyngd (spec §5)
       engine.js          motorn: senaste dragets effekt tills nästa drag (spec §4)
       game.js            spelflödet, tillstånd IDLE → … → FINISHED (spec §7)
       exercise.js        övningsmotorn och övningarna (plan.md §3)
       lessons.js         lektionerna, uppflygningen och vad som är öppet i dag (plan.md §3)
       autopilot.js       pilot för övningarna: tester, tools/exercises.js och ?demo=<id>
-      helicopters.js     helikoptertyper (plan.md §4)
+      helicopters.js     helikoptrarnas datablad och vem som flyger vad (plan.md §4, physics-plan.md)
       leaderboard.js     topplistan (localStorage)
       progress.js        spelarprofilen: grad, stjärnor, lektioner, loggbok (localStorage)
       results.js         resultatet: topparna kring maxhöjden, meningen och vilket rekord det blev
-      calibration.js     förväntat utfall och balanskontroll (spec §12)
+      calibration.js     förväntat utfall i helikoptrarna och balanskontroll (spec §12)
       milestones.js      fjälltopparna, med källor
       flightlog.js       flygloggen: inspelning, text, tolkning och de sparade loggarna (spec §9.1)
       replay.js, sim.js  snabbspolad landning, headless-körning och uppspelning av flygloggar
@@ -84,7 +85,7 @@ server.js                minimal statisk server utan beroenden
 - **`core/` är ren logik.** Ingen DOM och ingen egen klocka: tiden skickas in (`tick(now)`), och lagring tas som parameter så att testerna kan ge en egen. `core/` får importera `core/` och `shared/sources/`, men aldrig `view/`. Ny spellogik hamnar i `core/` och får ett test.
 - **`view/` och `main.js`** får importera `core/`, men inte tvärtom.
 - **`shared/`** får inte importera från `game/` eller `dashboard/`.
-- **Parametrar** ligger i `core/config.js`. En ny inställning läggs både i `DEFAULT_CONFIG` och i `CONFIG_SCHEMA`, annars syns den inte i panelen och `sanitize` tar bort den.
+- **Parametrar** ligger i `core/config.js`. En ny inställning läggs både i `DEFAULT_CONFIG` och i `CONFIG_SCHEMA`, annars syns den inte i panelen och `sanitize` tar bort den. Fysiken har inga inställningar: den kommer ur helikopterns datablad i `core/helicopters.js` (`physics-plan.md`).
 - **localStorage-nycklar** börjar med `skierg.` och har versionssuffix när formatet kan ändras (`skierg.config.v1`).
 - **Integritet (spec §6):** vikt, råa watt och `P0` visas aldrig på storskärmen och sparas aldrig i topplistan, utom när operatören slår på råa watt.
 - **Datakällor** ärver `SourceBase` (`shared/sources/source.js`) och skickar händelserna `stroke`, `force`, `status` och `raw`.

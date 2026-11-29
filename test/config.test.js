@@ -19,9 +19,9 @@ test('standardlistan är sorterad, har unika namn och täcker Jämtland till Eve
 
 test('sparad gammal standardlista uppgraderas till den nya', () => {
   const legacy = LEGACY_MILESTONES.map(([name, h]) => ({ name, h }));
-  const storage = memoryStorage({ 'skierg.config.v1': JSON.stringify({ G: 30, milestones: legacy }) });
+  const storage = memoryStorage({ 'skierg.config.v1': JSON.stringify({ idleEndS: 30, milestones: legacy }) });
   const cfg = loadConfig(storage);
-  assert.equal(cfg.G, 30); // övriga inställningar behålls
+  assert.equal(cfg.idleEndS, 30); // övriga inställningar behålls
   assert.equal(cfg.milestones.length, DEFAULT_MILESTONES.length);
 });
 
@@ -30,17 +30,20 @@ test('egen milstolpelista behålls', () => {
   assert.deepEqual(loadConfig(storage).milestones, [{ name: 'Backen', h: 50 }]);
 });
 
-test('gamla standardvärden (P_ref 100, H_air 2700, G 22,5, 600 s) byts mot de för blandad publik', () => {
-  const old = { P_ref: 100, H_air: 2700, G: 22.5, maxSessionS: 600, idleEndS: 12 };
+test('de gamla fysikparametrarna rensas bort: fysiken kommer ur helikopterns datablad', () => {
+  const old = { P_ref: 100, H_air: 2700, G: 22.5, g: 15, weightMode: 'fair', cushion: 3, maxSessionS: 600, idleEndS: 12 };
   const cfg = loadConfig(memoryStorage({ 'skierg.config.v1': JSON.stringify(old) }));
-  assert.deepEqual([cfg.P_ref, cfg.H_air, cfg.G, cfg.maxSessionS], [60, 1800, 20, 480]);
-  assert.equal(cfg.idleEndS, 12); // egna ändringar behålls
+  for (const key of ['P_ref', 'm_ref', 'H_air', 'G', 'g', 'weightMode', 'rotorTauS', 'cushion', 'cushionM', 'maxSinkRate']) {
+    assert.equal(key in cfg, false, key);
+  }
+  assert.equal(cfg.maxSessionS, 600); // egna ändringar behålls
+  assert.equal(cfg.idleEndS, 12);
 });
 
 test('bara ändrade värden sparas', () => {
   const storage = memoryStorage();
-  saveConfig(sanitize({ ...DEFAULT_CONFIG, G: 25 }), storage);
-  assert.deepEqual(JSON.parse(storage.data.get('skierg.config.v1')), { G: 25 });
+  saveConfig(sanitize({ ...DEFAULT_CONFIG, idleEndS: 25 }), storage);
+  assert.deepEqual(JSON.parse(storage.data.get('skierg.config.v1')), { idleEndS: 25 });
 });
 
 test('standardlistan sparas inte, egna listor gör det', () => {
@@ -61,8 +64,8 @@ test('namn;höjd;område – område valfritt, text tur och retur', () => {
 });
 
 test('borttagna inställningar (t.ex. mockSpm) rensas bort', () => {
-  const storage = memoryStorage({ 'skierg.config.v1': JSON.stringify({ mockSpm: 55, G: 25 }) });
+  const storage = memoryStorage({ 'skierg.config.v1': JSON.stringify({ mockSpm: 55, idleEndS: 25 }) });
   const cfg = loadConfig(storage);
   assert.equal('mockSpm' in cfg, false);
-  assert.equal(cfg.G, 25);
+  assert.equal(cfg.idleEndS, 25);
 });
