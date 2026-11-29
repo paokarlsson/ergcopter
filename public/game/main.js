@@ -821,3 +821,6 @@ function winchInfo(run, f) {
 function dateStamp() {
   return new Date().toISOString().slice(0, 10);
 }
+
+// Service workern gör appen installerbar och låter den starta utan nät (sw.js, spec §2).
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
