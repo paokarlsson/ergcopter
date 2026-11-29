@@ -245,3 +245,6 @@ function showLog() {
   source.setTrace(true);
   ui.log.scrollTop = ui.log.scrollHeight;
 }
+
+// Service workern gör appen installerbar och låter den starta utan nät (sw.js, spec §2).
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
