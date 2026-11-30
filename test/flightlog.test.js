@@ -17,11 +17,11 @@ function ready(id = null, cfg = {}, rand = () => 0.5) {
   return game;
 }
 
-/** Autopiloten i övningar; i fri flygning 150 W i 60 drag och sedan 50 W tills den landat. */
+/** Autopiloten i övningar; i fri flygning 150 W i 60 drag och sedan 30 W tills den landat. */
 function pilot() {
   const auto = autopilot();
   let n = 0;
-  return (s) => (s.step ? auto(s) : n++ < 60 ? 150 : 50);
+  return (s) => (s.step ? auto(s) : n++ < 60 ? 150 : 30);
 }
 
 function memoryStorage() {
@@ -40,32 +40,31 @@ function maxDeviation(a, b) {
   return dev;
 }
 
-test('flygloggen spelar in dragen, spåret, stegen och sättningen i en övning', () => {
-  const game = flyGame(ready('first-lift'), pilot());
+test('flygloggen spelar in dragen, spåret och stegen i en övning', () => {
+  const game = flyGame(ready('sandbag'), pilot());
   const log = game.log;
   assert.equal(game.result.exercise.status, 'passed');
   assert.ok(log.strokes.length > 10);
   assert.ok(log.strokes.every((s) => s.note === 'ok'));
-  assert.equal(log.touchdowns.length, 1);
-  assert.equal(log.touchdowns[0].speed, game.flight.touchdown.speed);
+  assert.equal(log.touchdowns.length, 0, 'övningarna slutar i luften');
   const text = log.toText({ date: '2026-09-30 18:00', source: 'test' });
   assert.match(text, /^Fjällräddaren flyglogg v1\n/);
-  assert.match(text, /flygning: exercise first-lift \(Första lyftet\)/);
-  assert.match(text, /steg 1\/2: Stig till 50 m/);
-  assert.match(text, /steg 2\/2: Landa mjukt, högst 3,0 m\/s/);
-  assert.match(text, /sättning 0,\d\d m\/s/);
-  assert.match(text, /2\. Landa mjukt.*klart på/);
-  assert.match(text, /under 25 m: \d+ av \d+ drag mot mjuk sjunk/);
+  assert.match(text, /flygning: exercise sandbag \(Sandsäcken\)/);
+  assert.match(text, /steg 1\/2: Hovra på 150 m ±40 m/);
+  assert.match(text, /steg 2\/2: Håll dig ovanför 120 m/);
+  assert.match(text, /2\. Håll dig ovanför 120 m.*klart på/);
 });
 
-test('spåret är tätt nära marken och glest högre upp', () => {
-  const game = flyGame(ready('altitude'), pilot());
+test('spåret är tätt nära marken och glest högre upp, och sättningen loggas', () => {
+  const game = flyGame(ready(), pilot()); // fri flygning: upp och sedan ned till marken
   const trace = game.log.trace;
   const gaps = (pred) => trace.slice(1).flatMap((row, i) => (pred(row, trace[i]) ? [row[0] - trace[i][0]] : []));
   // Glest i stadig stigning högt upp, tätt i sista biten före sättningen.
   assert.ok(gaps((row, prev) => row[1] > 300 && prev[1] > 300).some((dt) => dt > 0.45));
   const low = gaps((row, prev) => row[1] > 0 && row[1] < 20 && prev[1] > 0 && prev[1] < 20);
-  assert.ok(low.length > 50 && low.every((dt) => dt < 0.11));
+  assert.ok(low.length > 20 && low.every((dt) => dt < 0.11), `${low.length} punkter under 20 m`);
+  assert.ok(game.log.touchdowns.length >= 1);
+  assert.match(game.log.toText(), /sättning \d+,\d\d m\/s/);
 });
 
 test('effekten loggas i % av P0, och P0 i watt bara med råa watt påslaget', () => {
@@ -129,8 +128,9 @@ test('texten går att läsa tillbaka, även med annan text runt omkring', () => 
   assert.deepEqual(log.program, { kind: 'exercise', id: 'first-lift' });
   assert.equal(log.helicopter, 'school');
   assert.deepEqual(log.player, { name: 'Kim', klass: 'Vuxen' });
-  assert.equal(log.cfg.H_air, DEFAULT_CONFIG.H_air);
-  assert.equal(log.cfg.weightMode, 'linear');
+  assert.equal(log.cfg.liftWkg, 0.75); // skolhelikopterns datablad
+  assert.equal(log.cfg.G, 11);
+  assert.equal(log.cfg.ceiling, 2097);
   assert.equal(log.game.groundEndS, DEFAULT_CONFIG.groundEndS);
   assert.equal(log.header['källa'], 'USB');
   assert.equal(log.end.reason, 'passed');
@@ -138,7 +138,7 @@ test('texten går att läsa tillbaka, även med annan text runt omkring', () => 
   log.strokes.forEach((s, i) => assert.ok(Math.abs(s.p - game.log.strokes[i].p) < 0.006));
   assert.equal(log.trace.length, game.log.trace.length);
   assert.equal(log.events.length, game.log.events.length);
-  assert.ok(log.summary.some((line) => line.includes('Landa mjukt')));
+  assert.ok(log.summary.some((line) => line.includes('Håll dig ovanför 50 m')));
   assert.throws(() => parseLog('ingen logg här'), /Hittar ingen flyglogg/);
 });
 

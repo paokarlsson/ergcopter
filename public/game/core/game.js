@@ -6,13 +6,15 @@
 // till MENU, så att man kan fortsätta öva. "Flyg igen" går från FINISHED till READY.
 // Den som står på ergen behöver inte röra skärmen: ett drag i MENU startar det
 // föreslagna valet, och ett drag efter en övnings resultat går tillbaka till MENU.
+// I fri flygning flyger barn skolhelikoptern utan tak och övriga skolhelikoptern upp till
+// Kebnekaise. Når man taket slutar passet som godkänt för räddningshelikoptern (physics-plan.md §4).
 // Ren logik utan DOM. Tiden kommer utifrån via tick(t) i sekunder.
 
 import { Flight } from './physics.js';
 import { Engine } from './engine.js';
 import { MIN_MASS, MAX_MASS, MIN_AGE, MAX_AGE, CLASSES, classForAge } from './config.js';
 import { ExerciseRun } from './exercise.js';
-import { getHelicopter, helicopterConfig } from './helicopters.js';
+import { getHelicopter, helicopterConfig, freeFlightHelicopter } from './helicopters.js';
 import { FlightLog } from './flightlog.js';
 
 export const STATES = ['IDLE', 'SETUP', 'MENU', 'READY', 'COUNTDOWN', 'FLYING', 'FINISHED'];
@@ -27,16 +29,21 @@ export const ANONYMOUS_NAME = 'Anonym';
 const MAX_TICK_S = 2; // längre glapp (t.ex. datorn sov) räknas inte som speltid
 
 export class Game {
-  /** @param {{ rand?: () => number }} [opts]  slump till övningarna (t.ex. motorstopp), fast i tester */
-  constructor(cfg, { rand = Math.random } = {}) {
+  /**
+   * @param {{ rand?: () => number, overrides?: object }} [opts]
+   *   rand: slump till övningarna (t.ex. motorstopp), fast i tester
+   *   overrides: fysikparametrar ovanpå helikopterns datablad, t.ex. när en flyglogg spelas upp
+   */
+  constructor(cfg, { rand = Math.random, overrides = {} } = {}) {
     this.cfg = cfg;
     this.rand = rand;
+    this.overrides = overrides;
     this.state = 'IDLE';
     this.mode = 'career'; // 'free' = så högt som möjligt, 'career' = Fjällräddaren med menyn
     this.player = null; // { name, anonymous, mass, klass }
     this.exercise = null; // vald övning, lektion eller uppflygning, null = fri flygning
-    this.helicopter = null; // helikoptertyp, null = standard
-    this.ownHelicopter = null; // deltagarens egen helikopter i fri flygning (efter uppflygningen)
+    this.helicopter = null; // helikoptern för passet (helicopters.js)
+    this.rescue = false; // deltagaren flyger räddningshelikoptern i fri flygning (efter uppflygningen eller Kebnekaise)
     this.run = null; // ExerciseRun under en övning
     this.suggested = null; // förslaget i menyn som ett drag startar, null = fri flygning
     this.menuFor = 0; // s i MENU
@@ -113,9 +120,14 @@ export class Game {
     this.suggested = exercise ?? null;
   }
 
-  /** Helikoptern deltagaren flyger fri flygning med, null = standard. */
-  setOwnHelicopter(heli) {
-    this.ownHelicopter = heli ?? null;
+  /** Om deltagaren har visat att hen orkar räddningshelikoptern och flyger den i fri flygning. */
+  setRescue(rescue) {
+    this.rescue = Boolean(rescue);
+  }
+
+  /** Helikoptern för fri flygning: efter klassen och om deltagaren har räddningshelikoptern. */
+  get ownHelicopter() {
+    return freeFlightHelicopter({ klass: this.player?.klass, rescue: this.rescue });
   }
 
   /**
@@ -149,9 +161,13 @@ export class Game {
     if (this.state === 'FINISHED') this.#afterResult();
   }
 
-  /** "Flyg igen": samma deltagare, val och helikopter, direkt till READY. */
+  /**
+   * "Flyg igen": samma deltagare och val, direkt till READY. I fri flygning väljs helikoptern
+   * på nytt, så att den som just nådde Kebnekaise får räddningshelikoptern (setRescue).
+   */
   again() {
     if (this.state !== 'FINISHED') return;
+    if (!this.exercise) this.helicopter = this.ownHelicopter;
     this.flight = null;
     this.run = null;
     this.result = null;
@@ -238,16 +254,20 @@ export class Game {
     return this.state === 'FLYING' ? this.acc / this.cfg.dt : 0;
   }
 
-  /** Konfigurationen för passet, med helikopterns parametrar ovanpå. */
+  /** Konfigurationen för passet, med helikopterns datablad ovanpå. */
   get flightConfig() {
-    return this.helicopter ? helicopterConfig(this.cfg, this.helicopter) : this.cfg;
+    return { ...helicopterConfig(this.cfg, this.helicopter ?? this.ownHelicopter), ...this.overrides };
   }
 
   #takeOff() {
-    this.flight = new Flight(this.flightConfig, this.player.mass);
+    this.helicopter ??= this.ownHelicopter;
+    const cfg = this.flightConfig;
+    this.flight = new Flight(cfg, this.player.mass);
     const ex = this.exercise;
+    // I fri flygning är skolhelikopterns tak ett prov: når man det slutar passet som godkänt.
+    this.ceilingTest = !ex && cfg.ceiling > 0 ? cfg.ceiling : 0;
     const log = new FlightLog({
-      cfg: this.flightConfig,
+      cfg,
       P0: this.flight.rotorP0,
       program: ex ? { kind: ex.steps ? 'exercise' : ex.kind ?? 'lesson', id: ex.id, name: ex.name } : null,
       helicopter: this.helicopter?.id ?? null,
@@ -295,8 +315,13 @@ export class Game {
       }
     }
 
-    // 1. Har flugit och sedan stått på marken med motoreffekt < P0
-    this.groundFor = f.hasFlown && f.onGround && power < f.P0 ? this.groundFor + this.cfg.dt : 0;
+    // Taket i skolhelikoptern: godkänd för räddningshelikoptern.
+    if (this.ceilingTest && f.h >= this.ceilingTest - 1e-6) {
+      this.log.event(f.t, `taket nått: ${this.ceilingTest} m`);
+      return this.#finish('ceiling');
+    }
+    // 1. Har flugit och sedan stått på marken med mindre effekt än det krävs för att lätta
+    this.groundFor = f.hasFlown && f.onGround && power < f.requiredPower() ? this.groundFor + this.cfg.dt : 0;
     if (this.groundFor >= this.cfg.groundEndS - 1e-9) return this.#finish('landed');
     // 2. Inga drag på idleEndS
     if (f.t - this.lastStrokeT >= this.cfg.idleEndS - 1e-9) return this.#finish('idle');
@@ -318,6 +343,7 @@ export class Game {
       tHMax: f.tHMax,
       duration: f.t,
       reason,
+      helicopter: this.helicopter.id,
       milestone: this.highestMilestone(f.hMax),
       endH: f.h,
       stats: this.#strokeStats(),
@@ -365,6 +391,7 @@ export class Game {
 
   #toIdle() {
     this.player = null;
+    this.rescue = false;
     this.exercise = null;
     this.helicopter = null;
     this.flight = null;

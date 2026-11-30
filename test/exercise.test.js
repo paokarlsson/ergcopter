@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DEFAULT_CONFIG } from '../public/game/core/config.js';
 import { Flight } from '../public/game/core/physics.js';
 import { EXERCISES, ExerciseRun, getExercise, starGuide } from '../public/game/core/exercise.js';
-import { getHelicopter, helicopterConfig } from '../public/game/core/helicopters.js';
+import { getHelicopter, helicopterConfig, KEBNEKAISE_M } from '../public/game/core/helicopters.js';
 import { LESSONS, EXAM } from '../public/game/core/lessons.js';
 import { runExercise } from '../public/game/core/sim.js';
 import { autopilot } from '../public/game/core/autopilot.js';
@@ -27,19 +27,19 @@ test('skolhelikoptern: ingen fallbroms, faller som i fri flygning', () => {
   assert.ok(f.v < -20);
 });
 
-test('skolhelikoptern: stiger inte över taket', () => {
+test('skolhelikoptern: stiger inte över taket vid Kebnekaise', () => {
   const f = new Flight(school, 80);
   for (let i = 0; i < 20 * 600; i++) f.step(f.P0 * 3);
-  assert.equal(f.hMax, 1500);
-  assert.equal(f.h, 1500);
-  for (let i = 0; i < 20 * 2; i++) f.step(0);
-  assert.ok(f.h < 1500, 'kan sjunka från taket');
+  assert.equal(f.hMax, KEBNEKAISE_M);
+  assert.equal(f.h, KEBNEKAISE_M);
+  for (let i = 0; i < 20 * 3; i++) f.step(0);
+  assert.ok(f.h < KEBNEKAISE_M, 'kan sjunka från taket');
 });
 
-test('utan tak är fysiken som förut', () => {
-  const f = new Flight(DEFAULT_CONFIG, 80);
+test('utan tak, som för barn, stiger skolhelikoptern förbi Kebnekaise', () => {
+  const f = new Flight({ ...school, ceiling: 0 }, 80);
   for (let i = 0; i < 20 * 600; i++) f.step(f.P0 * 3);
-  assert.ok(f.hMax > 1500);
+  assert.ok(f.hMax > KEBNEKAISE_M);
 });
 
 test('sättningen registreras med farten', () => {
@@ -51,14 +51,11 @@ test('sättningen registreras med farten', () => {
   assert.ok(f.touchdown.t <= f.t && f.touchdown.t > f.t - school.dt);
 });
 
-test('hård landning underkänner övningen', () => {
-  const pilot = autopilot();
-  const run = runExercise(school, 80, getExercise('first-lift'), (s) =>
-    s.step.type === 'land' ? s.flight.P0 * 0.2 : pilot(s)
-  );
-  assert.equal(run.status, 'failed');
-  assert.match(run.failReason, /Hård landning/);
-  assert.ok(run.results.length === 1);
+test('ingen övning, lektion eller uppflygning kräver en landning', () => {
+  const steps = [...EXERCISES, ...EXAM.moments].flatMap((x) => x.steps);
+  assert.ok(steps.every((s) => s.type !== 'land'));
+  assert.equal(EXAM.moments.length, 3);
+  assert.equal(EXERCISES.some((e) => e.id === 'bounce'), false);
 });
 
 test('hovringen räknas i sträck: att lämna bandet nollställer tiden', () => {
@@ -221,8 +218,8 @@ test('motorstopp: dragen gör ingenting medan motorn står, och uppflygningen un
 test('sandsäcken gör helikoptern tyngre tills momentet är slut', () => {
   const f = new Flight(school, 80);
   const P0 = f.P0;
-  f.setLoad(0.2);
-  assert.ok(Math.abs(f.P0 - P0 * 1.2) < 1e-9);
+  f.setLoad(25); // kg, mot skolhelikopterns 620 kg
+  assert.ok(Math.abs(f.P0 - P0 * (645 / 620) ** 1.5) < 1e-9);
   const run = runExercise(school, 80, getExercise('sandbag'), autopilot());
   assert.equal(run.status, 'passed', run.failReason);
 });
@@ -243,11 +240,9 @@ test('ringbanan: missar man ringarna blir det underkänt', () => {
 
 test('lektion: momenten flygs i följd och ett misslyckat moment stoppar inte lektionen', () => {
   const pilot = autopilot();
-  const run = runExercise(school, 80, LESSONS[0], (s) =>
-    s.step.type === 'land' && s.run.moment.id === 'first-lift' ? s.flight.P0 * 0.2 : pilot(s)
-  );
+  const run = runExercise(school, 80, LESSONS[0], (s) => (s.run.moment.id === 'first-lift' ? null : pilot(s)));
   assert.equal(run.status, 'passed', 'lektionen är genomförd');
-  assert.deepEqual(run.moments.map((x) => [x.id, x.status]), [['first-lift', 'failed'], ['bounce', 'passed'], ['hover', 'passed']]);
+  assert.deepEqual(run.moments.map((x) => [x.id, x.status]), [['first-lift', 'failed'], ['hover', 'passed']]);
   assert.equal(run.moments[0].stars, 0);
 });
 
@@ -294,11 +289,10 @@ test('flera steg kan klaras i samma tidssteg', () => {
 
 test('hjälplinjer per steg', async () => {
   const { stepGuides } = await import('../public/game/core/exercise.js');
-  assert.deepEqual(stepGuides(null), { lines: [], landingPad: false, blind: false });
+  assert.deepEqual(stepGuides(null), { lines: [], blind: false });
   assert.equal(stepGuides({ type: 'climb', to: 50 }).lines[0].h, 50);
   const hover = stepGuides({ type: 'hover', at: 300, tol: 25, holdS: 30, held: 15 }).lines[0];
   assert.deepEqual([hover.lo, hover.hi, hover.progress, hover.ring], [275, 325, 0.5, true]);
-  assert.equal(stepGuides({ type: 'land', maxSpeed: 2 }).landingPad, true);
   const armed = stepGuides({ type: 'freefall', from: 1000, gate: 650, floor: 450, phase: 'armed' }).lines;
   assert.deepEqual(armed.map((l) => l.kind), ['line', 'band']);
   const falling = stepGuides({ type: 'freefall', from: 1000, gate: 650, floor: 450, phase: 'falling' }).lines;
@@ -315,7 +309,6 @@ test('stjärnkraven per steg: samma gränser som bedömningen', () => {
   const hover = starGuide({ type: 'hover', at: 300, tol: 25, holdS: 30 });
   assert.deepEqual(hover.map((l) => l.stars), [3, 2, 1]);
   assert.deepEqual(hover.map((l) => l.text), ['i snitt inom 7,5 m från målet', 'i snitt inom 13,8 m', 'inom ±25 m']);
-  assert.equal(starGuide({ type: 'land', maxSpeed: 2 })[0].text, 'sätt ner under 0,6 m/s');
   assert.equal(starGuide({ type: 'freefall', from: 1000, gate: 650, floor: 450 })[0].text, 'vänd inom 70 m under gränsen');
   assert.equal(starGuide({ type: 'climb', to: 50 }), null);
   assert.equal(starGuide({ type: 'hover', at: 150, tol: 25, holdS: 3, unscored: true }), null);

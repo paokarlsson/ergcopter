@@ -43,7 +43,7 @@ test('sparar aldrig vikt eller watt', () => {
   const storage = memoryStorage();
   const lb = new Leaderboard(storage);
   lb.add({ name: 'A', hMax: 10, tHMax: 1, klass: '', ts: 1, mass: 80, power: 250, P0: 100 });
-  const [saved] = JSON.parse(storage.getItem('skierg.leaderboard.v1'));
+  const [saved] = JSON.parse(storage.getItem('skierg.leaderboard.v2'));
   assert.deepEqual(Object.keys(saved).sort(), ['hMax', 'klass', 'name', 'tHMax', 'ts']);
 });
 

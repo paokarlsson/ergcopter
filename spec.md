@@ -99,94 +99,70 @@ PM5 rapporterar effekt per drag, ungefär var 1,2–2 sekund på en SkiErg. Varj
 
 ## 5. Fysikmodell
 
-Helikoptern är en människodriven helikopter med fast bladvinkel. Motorn (avsnitt 4) driver rotorn, rotorns varv ger lyftkraften och lyftkraften mot tyngden ger accelerationen (`physics.js`).
+Helikoptern är en riktig helikopter, och ergen är gasreglaget (`physics.js`, `physics-plan.md`). Kedjan är drag → gasreglaget → motorn → rotorn → lyftkraft mot tyngd. Allt utom växeln kommer ur fysiken eller ur helikopterns datablad (`helicopters.js`), så det finns inga fysikparametrar att trimma.
 
-All effekt uttrycks relativt deltagarens personliga lyfteffekt `P0`. Då skalar spelet automatiskt med kroppsvikten: alla flyger samma helikopter, skalad efter sin egen lyfteffekt.
+All effekt uttrycks relativt deltagarens personliga lyfteffekt `P0`. Då skalar spelet automatiskt med kroppsvikten: alla flyger samma helikopter, skalad efter sin egen vikt.
 
 ```
-P0       = P_ref * (bodyMass / m_ref) ^ k      // effekt som krävs för att sväva vid marken
-P_req(h) = P0 * (1 + h / H_air)                // effekt som krävs för att hålla höjden h
-σ(h)     = 1 / (1 + h / H_air)²                // luftens täthet relativt marken
-n        = √(E / E0)                            // rotorvarv relativt hovringsvarvet vid marken
-T / Mg   = σ * n²                               // lyftkraft relativt tyngden
-dE/dt    = P - P0 * σ * n³ - T * v              // motor − luftförlust − arbete på helikoptern
-dv/dt    = g * (T / Mg - 1) + c(h) * |v|        // acceleration; luftkuddens broms bara när v < 0
-c(h)     = cushion * e^(−h / cushionM)          // luftkudden nära marken
-dh/dt    = v                                    // stig- eller sjunkhastighet (m/s)
+P0       = växeln * bodyMass                    // effekt som håller helikoptern svävande vid havsnivån
+σ(h)     = standardatmosfären (ISA)              // luftens täthet relativt havsnivån
+P_mot    = P * σ                                 // motorn andas luften och tappar effekt med tätheten
+k(h)     = 1 / (1 − (R / 4z)²)                   // markeffekten, z = h + navhöjden
+n        = √(E / E0)                             // rotorvarv relativt hovringsvarvet vid havsnivån
+T / Mg   = k * σ * n² / w                        // lyftkraft relativt tyngden, w = massa relativt tom helikopter
+dE/dt    = P_mot − P0 * σ * n³ − T * v           // motor − luftförlust − arbete på helikoptern
+dv/dt    = g * (T / Mg − 1)                      // g = 9,81 m/s²
+dh/dt    = v                                     // stig- eller sjunkhastighet (m/s)
+P_req(h) = P0 * w^1,5 * (σ * k)^−1,5             // effekt på ergen som håller höjden h
 ```
 
-med `E0 = 1,5 * rotorTauS * P0` (rotorns energi vid hovringsvarv vid marken) och tyngden `Mg = P0 / G`.
+med `E0 = 1,5 * rotorTauS * P0` (rotorns energi vid hovringsvarv vid havsnivån) och tyngden `Mg = P0 / G`. Standardatmosfären är `σ = (1 − h / 44 330,8)^4,2559` upp till 11 km och sedan `0,2971 * e^(−(h − 11 000) / 6 341,6)`.
 
-- **Rotorn** är ett energilager, som ergens svänghjul. `E` är rotorbladens rörelseenergi. Bladen har massa, så motoreffekten byter direkt vid ett drag men varvet gör det inte. Vid marken följer varvet motorn med tidskonstanten `rotorTauS`. Med standardvärdet 0,5 s har varvet kommit halvvägs efter 0,4 s och till 90 % efter 1,2 s. Högre upp snurrar rotorn fortare, och tidskonstanten växer med `1 + h / H_air`.
-- **Lyftet** följer varvet, inte effekten. Luftens täthet är vald så att hovring på höjden h kräver exakt `P_req(h)`, eftersom hovringseffekten är ∝ 1/√ρ.
-- **Stadig stigning** ger `v = G * (P - P_req(h)) / P0`, eftersom överskottet går till lägesenergi. Jämviktshöjden och τ är därför desamma som i den analytiska lösningen nedan.
-- **Farten** följer effekten på ungefär `3G / 2g` sekunder: 2 s med standardvärdet g = 15 m/s², 3 s med jordens 9,81. `g` är ett spelval, eftersom världen redan är skalad.
-- **Autorotation:** utan motor bär rotorn en kort stund, sedan faller helikoptern. När den sjunker driver fallet rotorn, eftersom arbetet `T * v` blir negativt. Fallet bromsas mot sluthastigheten `G * P_req(h) / P0`, alltså den stadiga farten vid 0 W. Farten slår först över en stund innan den lägger sig. Drar man grönt i hög fart fortsätter helikoptern nedåt en stund innan den vänder.
-- **Luftkudden:** nära marken trycks luften under rotorn ihop och bromsar sjunket. Bromsen är proportionell mot sjunkfarten och bär ingenting när helikoptern står still, så man svävar inte på den och lyftet påverkas inte. Med standardvärdena (3 /s, 4 m) sätter jämna drag mellan ungefär halva och hela `P0` ner under 2 m/s, medan 0 W ändå blir en hård sättning. Utan kudden måste effekten ligga inom några procent under `P0`, och det gick inte att träffa med ergen (plan.md §3.1). Riktiga människodrivna helikoptrar flyger bara i markeffekt.
-- **Last** (sandsäcken, patienten) ökar massan så att hovringen kräver `P0` för den nya vikten. Rotorn är densamma, så helikoptern sjunker tills varvet har hunnit upp.
-- **Långa insatser** hamnar inom 1 % av den analytiska lösningen. Korta spurter tappar, eftersom rotorn och helikoptern först måste komma upp i fart: 30 s @ 450 W ungefär −3,5 % och 3 s nästan hälften.
+- **Luften** tunnas ut med höjden. Rotorn får tunnare luft att ta spjärn mot och kräver `σ^−0,5`, och motorn får mindre luft att andas och tappar `σ`. Hovringen kräver därför `σ^−1,5`: ×1,23 på Åreskutan, ×1,36 på Kebnekaise, ×2,08 på Mont Blanc och ×4,14 på Everest.
+- **Rotorn** är ett energilager, som ergens svänghjul. `E` är rotorbladens rörelseenergi. Bladen har massa, så motoreffekten byter direkt vid ett drag men varvet gör det inte. Vid havsnivån följer varvet motorn med tidskonstanten `rotorTauS` från databladet.
+- **Lyftet** följer varvet, inte effekten.
+- **Stadig stigning** ger `v = G * σ * (P − P_req(h)) / (w * P0)`, eftersom överskottet går till lägesenergi och motorn bara ger σ av ergens effekt.
+- **Taket** för en effekt är höjden där `σ = (P / P0)^(−2/3)`. Varje 10 % starkare ger ungefär 500–650 m högre tak.
+- **Farten** följer effekten på några sekunder, eftersom tyngdkraften är jordens.
+- **Autorotation:** utan motor bär rotorn en kort stund, sedan faller helikoptern. När den sjunker driver fallet rotorn, eftersom arbetet `T * v` blir negativt, och fallet bromsas: ungefär 11 m/s i skolhelikoptern och 17 m/s i räddningshelikoptern. Drar man grönt i hög fart fortsätter helikoptern nedåt en stund innan den vänder.
+- **Markeffekten:** nära marken kommer luften under rotorn inte undan, så samma effekt ger mer lyft (Cheeseman–Bennett). Den märks under en rotordiameter. På marken räcker 82 % av `P0` i skolhelikoptern och 79 % i räddningshelikoptern. Markeffekten är en fjäder och ingen broms: mellan ungefär 85 och 100 % hittar helikoptern själv en höjd nära marken. En mjuk sättning under 1,5 m/s kräver ungefär 77–83 % i skolhelikoptern och 83–85 % i räddningshelikoptern.
+- **Last** (sandsäcken, patienten) är riktig vikt i kg mot helikopterns vikt. Sandsäcken på 25 kg kräver 6 % mer i skolhelikoptern, och en patient på 100 kg 2,4 % mer i räddningshelikoptern. Rotorn är densamma, så helikoptern sjunker tills varvet har hunnit upp.
+- **Långa insatser** hamnar inom 1 % av den stadiga stigningen. Korta spurter tappar, eftersom rotorn och helikoptern först måste komma upp i fart.
 
 - Integration med fast tidssteg `dt` = 0,05 s (20 Hz), uppdelat i inre steg på 0,01 s. Explicit Euler räcker.
 - Rotorn står still när passet börjar.
-- Markvillkor: om `h <= 0` och `dh/dt < 0` sätts `h = 0` och `dh/dt = 0`. Helikoptern står då kvar på marken tills lyftkraften är större än tyngden, alltså när motoreffekten har legat över `P0` så länge att rotorn hunnit varva upp. Vid sättningen sparas farten i nedslaget och farten nollställs. Ett skutt lägre än 0,1 m efter en sättning räknas inte som en ny sättning.
-- Valfritt: `maxSinkRate` begränsar sjunkhastigheten. Av som standard.
+- Markvillkor: om `h <= 0` och `dh/dt < 0` sätts `h = 0` och `dh/dt = 0`. Helikoptern står då kvar på marken tills lyftkraften är större än tyngden. Vid sättningen sparas farten i nedslaget och farten nollställs. Ett skutt lägre än 0,1 m efter en sättning räknas inte som en ny sättning.
+- Taket (`ceiling`) stoppar stigningen.
 - `h_max` uppdateras varje tidssteg.
 
-### Parametrar
+### Helikoptrarnas datablad
 
-Tabellen visar grundspelets värden. Standard i koden är värdena för blandad publik i avsnitt 12.1.
+| Namn | Skolhelikopter | Räddningshelikopter | Betydelse |
+|---|---|---|---|
+| `liftWkg` | 0,75 | 1,0 | Växeln: W på ergen per kg kroppsvikt som håller helikoptern svävande vid havsnivån. Det enda spelvalet |
+| `massKg` | 620 kg | 6 400 kg | Helikopterns vikt, som lasten räknas mot |
+| `rotorR`, `hubH` | 3,85 m, 2,7 m | 6,9 m, 4,5 m | Rotorns radie och navets höjd: markeffekten |
+| `G` | 11 m/s | 17,5 m/s | Hovringseffekt per newton tyngd, `√(diskbelastning / 2ρ) / verkningsgrad`. Stigfarten när effekten ligger en hel `P0` över det som krävs |
+| `rotorTauS` | 1 s | 2 s | Rotorbladens tröghet: tidskonstanten för varvet vid havsnivån |
+| `ceiling` | 2 097 m | inget | Taket, Kebnekaise. Barn flyger utan tak (avsnitt 7) |
 
-| Namn | Grundvärde | Betydelse |
-|---|---|---|
-| `P_ref` | 100 W | Lyfteffekt vid referensvikten |
-| `m_ref` | 80 kg | Referensvikt |
-| `k` | 1.0 | Viktexponent. 1.0 = ren W/kg ("linjär"), 0.667 = "rättvis" (se avsnitt 6) |
-| `H_air` | 2700 m | Hur fort luften tunnas ut. Vid `h = H_air` krävs dubbla lyfteffekten. 2700 m ger samma lutning som originalidén: 180 W vid marken och 200 W på 300 m |
-| `G` | 22,5 m/s | Stigförmåga. Stighastighet när effekten ligger en hel `P0` över det som krävs |
-| `g` | 15 m/s² | Tyngdacceleration. Styr hur fort farten följer effekten, ungefär `3G / 2g` |
-| `rotorTauS` | 0,5 s | Rotorbladens massa: tidskonstanten för varvet vid hovring vid marken |
-| `cushion` | 3 /s | Luftkuddens broms på sjunket vid marken. 0 = av |
-| `cushionM` | 4 m | Luftkuddens räckvidd: bromsen är en tredjedel så stark på den höjden |
-| `maxSinkRate` | av | Maximal sjunkhastighet (m/s) |
-| `dt` | 0,05 s | Fysikens tidssteg |
-| `maxStrokeS` | 3 s | Längsta tid ett drag driver motorn |
+### Stadig stigning och referensvärden
 
-### Balans och trimning
-
-- Tidskonstanten `τ = H_air / G` (standard 120 s) avgör vilken strategi som vinner. Större τ, alltså en trögare helikopter, gynnar uthållighet. Mindre τ gynnar explosivitet.
-- Jämviktshöjden vid konstant effekt är `h_eq = H_air * (P / P0 - 1)`.
-- För att ändra höjdskalan utan att ändra balansen: ändra `H_air` och `G` med samma faktor.
-
-### Analytisk lösning och referensvärden
-
-Från marken med konstant effekt `P > P0`, i gränsen där rotorn och farten ställer in sig direkt. Fysiken ligger inom 1 % av den för insatser från 3 minuter och uppåt:
+Från marken med konstant effekt `P > P0`, i gränsen där rotorn och farten ställer in sig direkt (`steadyHeight` i `physics.js`):
 
 ```
-h(t) = H_air * (P / P0 - 1) * (1 - exp(-t * G / H_air))
+dh/dt = G * σ(h) * (P / P0 − σ(h)^−1,5)
 ```
 
-Referensprofil: en antagen vältränad person på 80 kg (500 W i 3 s, 350 W i 30 s, 260 W i 3 min, 245 W i 5 min, 225 W i 10 min, 200 W i 60 min). Med standardparametrar och `k = 1`:
-
-| Insats | Maxhöjd |
-|---|---|
-| 3 s @ 500 W | 267 m |
-| 30 s @ 350 W | 1 493 m |
-| 3 min @ 260 W | 3 356 m |
-| 5 min @ 245 W | 3 594 m |
-| 10 min @ 225 W | 3 352 m |
-| 60 min @ 200 W | 2 700 m |
-
-Effektkurvan är en uppskattning. Parametrarna ska trimmas efter tester med riktiga deltagare.
+Fysiken ligger inom 1 % av den för insatser från 3 minuter och uppåt. Referenstabellerna står i avsnitt 12.3.
 
 ## 6. Kroppsvikt, rättvisa och integritet
 
 - Vikten anges före start, som ett heltal mellan 15 och 200 kg. Rekommendation för eventet: ha en våg vid stationen, eftersom lägre angiven vikt gör det lättare att flyga.
-- Två viktlägen väljs i inställningarna:
-  - **Linjär** (`k = 1`, standard): ren W/kg. Tydlig berättelse: din vikt är lasten i helikoptern.
-  - **Rättvis** (`k = 2/3`): motsvarar ungefär Concept2:s egen viktjustering (vikt i pund / 270, upphöjt till 0,222, omräknat från tid till effekt). Ren W/kg gynnar annars lätta personer på en SkiErg.
-- Exempel på `P0` med grundvärdet `P_ref` = 100 W: 60 kg ger 75 W (linjär) eller 82,5 W (rättvis). 100 kg ger 125 W eller 116 W. Med standardvärdena, se tabellen i avsnitt 12.1.
+- Det finns en regel: lyfteffekten är kroppsvikten gånger helikopterns växel. Din vikt sitter i helikoptern. Rättvisan mellan barn och vuxna sköts av klasserna (avsnitt 12.2), inte av något viktläge.
+- Exempel på `P0`: 60 kg ger 45 W i skolhelikoptern och 60 W i räddningshelikoptern. 100 kg ger 75 W eller 100 W. Tabellen står i avsnitt 12.1.
 - Vikten visas aldrig på storskärmen och sparas inte i topplistan.
-- `P0` och råa watt visas inte heller på storskärmen som standard. I linjärt läge går vikten att räkna ut direkt från lyfteffekten (vikt = P0 / 1,25). Använd relativa mått i stället (se avsnitt 8). Råa watt kan slås på i inställningarna.
+- `P0` och råa watt visas inte heller på storskärmen som standard. Vikten går att räkna ut direkt från lyfteffekten (vikt = P0 / växeln). Använd relativa mått i stället (se avsnitt 8). Råa watt kan slås på i inställningarna.
 - Flygloggen (avsnitt 9.1) har effekten i procent av `P0` och ingen vikt. `P0` i watt tas med bara när råa watt är påslaget.
 - Samma regel gäller överallt på storskärmen: inmatningen visar lyfteffekten i watt bara med råa watt (annars "Räknas från vikten"), vikten skrivs i ett dolt fält, instrumenten visar "Din effekt" och "Krävd effekt här" i watt bara med råa watt, och resultatet visar medel- och maxeffekt i procent av lyfteffekten.
 
@@ -196,15 +172,18 @@ Tillstånd: `IDLE → SETUP → MENU → READY → COUNTDOWN → FLYING → FINI
 
 Läget väljs på startskärmen. "Så högt som möjligt" (det som beskrivs här) går från SETUP direkt till READY. Fjällräddaren går till MENU, där deltagaren väljer en övning, en lektion eller uppflygningen (se `plan.md` §3); efter skolan går FINISHED tillbaka till MENU. Alla flygningar förs in i deltagarens loggbok.
 
+Helikoptern i "så högt som möjligt" (`freeFlightHelicopter` i `helicopters.js`, `physics-plan.md` §4): barn flyger skolhelikoptern utan tak. Ungdomar och vuxna flyger skolhelikoptern upp till Kebnekaise (2 097 m), där den kräver lika mycket som räddningshelikoptern vid havsnivån. Når man taket slutar passet som godkänt, och nästa gång flyger man räddningshelikoptern utan tak. Det sparas i profilen på namnet (`rescue`); anonyma börjar om varje gång. Uppflygningen i Fjällräddaren ger också räddningshelikoptern.
+
 - **IDLE**: startskärmen med loggan ERGCOPTER, "Driv högre. Nå längre." och menyn: Så högt som möjligt, Fjällräddaren, Inställningar, Topplista och Flygloggar, plus Demo (`?demo`) nere till vänster. Enter väljer Så högt som möjligt, piltangenterna flyttar mellan valen. Topplistan visas med knappen, efter en fri flygning och av sig själv när ingen rört spelet på 30 s (20 s topplista, 30 s meny, om och om igen). Bakom flyger helikoptern en demotur (`attract.js`) i kvällsljus: den lyfter, stiger förbi topparna och genom molntäcket till 2 300 m, sjunker och landar, om och om igen. Helikoptern ritas från sidan, och landskapet sjunker undan när den stiger. Demoturen är bara bild, låter inte och påverkar inte topplistan.
 - **SETUP** (Ny flygning): operatören matar in namn eller alias (valfritt, tomt blir "Anonym"), ålder och vikt. Åldern ger klassen (avsnitt 12.2) och sparas inte. Ergen måste vara ansluten; anslutningen är en smal rad ovanför startknappen. Bakom formuläret står helikoptern på marken till höger.
 - **READY**: ergen är ansluten. Visa "Dra för att lyfta!".
 - **COUNTDOWN**: 3-2-1. Drag under nedräkningen ignoreras. Fysiken nollställs.
 - **FLYING**: fysik och UI körs, tiden räknas. Passet avslutas vid det första av följande:
-  1. Helikoptern har varit i luften och sedan stått på marken med motoreffekt under `P0` i `groundEndS` sekunder (standard 5).
+  1. Helikoptern har varit i luften och sedan stått på marken med mindre effekt än det krävs för att lätta i `groundEndS` sekunder (standard 5).
   2. Inga drag på `idleEndS` sekunder (standard 10).
   3. `maxSessionS` har uppnåtts (standard 480 s, 0 = av).
-  4. Operatören trycker Esc.
+  4. Skolhelikopterns tak är nått (inte för barn). Resultatet säger att räddningshelikoptern väntar.
+  5. Operatören trycker Esc.
 - **FINISHED**: resultatet till vänster i kvällsljus, och till höger spelas landningen upp snabbspolad på högst 3 sekunder. Överst vilket rekord det blev (`core/results.js`): nytt rekord i klassen, dagens rekord i klassen (minst två flygningar) eller nytt personligt rekord (samma namn och klass, inte anonyma) med en guldkrona, annars "Bra flygat, <namn>!" med en medalj. Sedan maxhöjden, en mening om topparna ("Du flög högre än Helags men nådde inte helt till Kebnekaise."), tid, medel- och maxeffekt, antal drag och placering i klassen, och de två senast passerade topparna plus nästa. Knapparna "Flyg igen" och "Till topplistan" står sist som två lika breda, tjocka knappar; på bred skärm börjar raden en bit in och sträcker sig förbi panelerna åt höger, med fältet till vänster tomt (placeringen och tangenttipset visas bara på smal skärm, under knapparna). "Flyg igen" går till READY med samma deltagare. "Till topplistan", tangenttryck eller `resultDisplayS` sekunder (standard 15) går till IDLE med topplistan.
 
 Poäng: `h_max`. Spara namn, `h_max`, tid till `h_max`, klass och tidsstämpel.
@@ -214,8 +193,8 @@ Poäng: `h_max`. Spara namn, `h_max`, tid till `h_max`, klass och tidsstämpel.
 Utseendet följer en mockup: mörka glaspaneler ovanpå scenen, rubriker och siffror i Barlow Condensed (SIL OFL, i `public/fonts/` så att spelet fungerar utan nät), blå knapp för huvudvalet och grön för att starta. Panelerna är mörka i både ljust och mörkt tema; bara inställningspanelen följer temat.
 
 - **Höjdskala** till vänster från marken till en bit över det man siktar på, i fasta steg (2 000, 3 000, 5 000 m …; i skolan 250–1 500 m). Aktuell höjd står i en blå ruta till höger om skalan, vid en cyan markör, som en mekanisk räknare där siffrorna rullar; över 15 m/s byts de direkt, eftersom de ändå inte hinner rulla klart. Höjden hittills lyser cyan längs skalan och tonar ut mot marken; siffrorna bakom rutan döljs. Skalan visar också nästa fjälltopp (en liten bergssiluett), dagens rekord och maxhöjden i passet som små markeringar. En smal, mjuk skugga utan färgton längs vänsterkanten gör att skalan syns mot ljus himmel och moln, och linjerna för rekord och maxhöjd tonar in först till höger om skalan. Kameran följer helikoptern och visar marken när höjden är låg.
-- **Effekt (relativ)** uppe till höger (det centrala elementet): `P / P_req(h) − 1` i procent, där `P` är motoreffekten, alltså senaste dragets effekt. Den ändras vid varje drag, så att man direkt ser om draget var för lätt eller för hårt. ±0 % betyder att draget håller höjden när rotorn och farten har ställt in sig. På marken visas `P / P0 − 1`. Stapeln har ett vitt streck för att hålla höjden en tredjedel in; grönt växer åt höger upp till +200 % och rött åt vänster ned till −100 %, tätare nära strecket. Från +100 % lyser stapeln. Bredvid står maxhöjden i passet och dagens rekord, eller "Din effekt" och "Krävd effekt här" i watt när råa watt är påslaget. Under övningarna tar övningens panel stapelns plats, och samma procent står där som raden Effekt.
-- **Variometer** nere till höger: en rund mätare för stig- och sjunkhastighet med noll klockan nio och stigning uppåt, tätare skala nära noll (0, 10, 20, 50 m/s). I övningarna visar panelen effekten och grafen i stället, och sjunkfarten under landningen.
+- **Effekt (relativ)** uppe till höger (det centrala elementet): `P / P_req(h) − 1` i procent, där `P` är motoreffekten, alltså senaste dragets effekt. Den ändras vid varje drag, så att man direkt ser om draget var för lätt eller för hårt. ±0 % betyder att draget håller höjden när rotorn och farten har ställt in sig. På marken räknas det mot det som krävs för att lätta med markeffekten, och under nedräkningen visas `P / P0 − 1`. Stapeln har ett vitt streck för att hålla höjden en tredjedel in; grönt växer åt höger upp till +200 % och rött åt vänster ned till −100 %, tätare nära strecket. Från +100 % lyser stapeln. Bredvid står maxhöjden i passet och dagens rekord, eller "Din effekt" och "Krävd effekt här" i watt när råa watt är påslaget. Under övningarna tar övningens panel stapelns plats, och samma procent står där som raden Effekt.
+- **Variometer** nere till höger: en rund mätare för stig- och sjunkhastighet med noll klockan nio och stigning uppåt, tätare skala nära noll (0, 10, 20, 50 m/s). I övningarna visar panelen effekten och grafen i stället.
 - Tid sedan start nere till vänster, som 02:14.
 - Rotorns animation följer fysikens rotorvarv under flygningen. Före lyftet följer den ergen (kraftkurvan, eller `P / P0` utan kraftdata), så att deltagaren ser respons redan innan helikoptern lättar.
 - Horisontella linjer för dagens rekord och maxhöjden i passet: mjuka, streckade höjdband som tonar in efter skalan och ut mot högerkanten, med etiketten ovanför.
@@ -238,32 +217,30 @@ Utseendet följer en mockup: mörka glaspaneler ovanpå scenen, rubriker och sif
 
 Varje flygning spelas in (`flightlog.js`), så att man i efterhand kan se vilka moment som är svåra och varför. Loggen är text som går att klistra in i en chatt för analys.
 
-- **Huvud:** övning, helikopter, parametrar, resultat och de slumpvärden övningen drog (när motorn stannar).
-- **Sammanfattning** per moment och steg: tid och utfall, antal drag, snitteffekt och hur mycket effekten ändras från drag till drag, höjder, vändningar (farten byter riktning) och sättningar. I ett landningssteg räknas dragen under 25 m: hur många som leder till en mjuk sjunk, hur många som får helikoptern att stiga och hur många som sjunker för fort. Kraftkurvan sammanfattas med toppkraft och hur lång tid det tar från att kraften börjar tills effekten når motorn.
+- **Huvud:** övning, helikopter med databladet (`liftWkg`, `massKg`, `rotorR`, `hubH`, `G`, `rotorTauS`, `ceiling`), tidssteget, motorn, resultat och de slumpvärden övningen drog (när motorn stannar).
+- **Sammanfattning** per moment och steg: tid och utfall, antal drag, snitteffekt och hur mycket effekten ändras från drag till drag, höjder, vändningar (farten byter riktning) och sättningar. Kraftkurvan sammanfattas med toppkraft och hur lång tid det tar från att kraften börjar tills effekten når motorn.
 - **Händelser:** steg, instruktörens besked, lyft, sättningar med fart, motorstopp, övertagande, paus och slut.
 - **Drag:** flygtiden då motorn fick draget, effekten, höjd och fart, effekten mot det som krävs (`P / P_req` i %, instrumentet visar samma minus 100), stigfarten draget leder till, om draget drev motorn (ok, dubblett, paus eller motorstopp) och kraftkurvan i N med tiden från första sampel (USB och demo).
 - **Spår:** höjd, fart, lyftkraft mot tyngd och motoreffekt var 0,5 s, och var 0,1 s under 25 m och när farten ändras fort (fall och hämtningar).
 - **Integritet (avsnitt 6):** effekten står i procent av lyfteffekten `P0` utan last, aldrig i watt, och vikten finns inte med.
-- **Uppspelning:** fysiken räknas relativt `P0`, så dragen och slumpvärdena räcker för att flyga samma pass igen genom spelet (`replayLog` i `sim.js`). `npm run flightlog -- logg.txt` skriver ut sammanfattningen, de sista dragen före varje sättning och hur väl uppspelningen följer loggen. Med `--set rotorTauS=1` provas samma drag med andra parametrar; spelaren hade förstås flugit annorlunda, så det är en fingervisning.
+- **Uppspelning:** fysiken räknas relativt `P0`, så dragen och slumpvärdena räcker för att flyga samma pass igen genom spelet (`replayLog` i `sim.js`), med loggens datablad. `npm run flightlog -- logg.txt` skriver ut sammanfattningen, de sista dragen före varje sättning och hur väl uppspelningen följer loggen. Med `--set rotorTauS=1` provas samma drag med andra parametrar; spelaren hade förstås flugit annorlunda, så det är en fingervisning.
 - **I gränssnittet:** Flygloggar på startskärmen (tangent L) listar de 10 senaste flygningarna med Spela upp, Kopiera och Ladda ned. De sparas i localStorage (`skierg.flightlog.v1`); blir lagringen full släpps de äldsta. Går urklippet inte att använda visas loggen markerad, så att man kan kopiera den själv.
 - **Uppspelning** (`logplayer.js`): höjden över tiden som en linje över fjälltopparna man passerade, med toppen där linjen nådde höjden. Himmel och fjäll ritas i 2D. Linjen är grön när helikoptern stiger, gul när den håller höjden och röd när den sjunker; sättningar är vita prickar vid marken och helikoptern ritas där den var. Spela och pausa (mellanslag), spola med reglaget eller piltangenterna och välj fart 1–16×. Spela upp (eller ett klick på raden i listan) visar uppspelningen i helskärm: kartan fyller skärmen med rubriken och rutan med namn, höjd, tid och datum överst och uppspelningsraden nederst. Esc eller listknappen går tillbaka till listan, Esc en gång till stänger. Scenen bakom ritas inte medan uppspelningen täcker den. Topparna och sättningarna läses ur loggens händelser (`logTimeline` i `flightlog.js`).
 - En övning på ett par minuter ger 20–60 kB, mest spåret nära marken och kraftkurvorna.
 
 ## 10. Tester
 
-**Fysik**
-- Den analytiska lösningen ger referenstabellen i avsnitt 5 (tolerans 0,5 %). Fysiken ligger inom 1 % av den från 3 minuter och inom 7 % på 30 s. Korta spurter tappar.
-- 80 kg och 90 W: helikoptern lättar aldrig.
-- Höjden blir aldrig negativ.
-- Effekt och sedan 0 W: helikoptern sjunker, landar på 0 och blir stående.
-- Hovring på höjden h kräver exakt `P_req(h)`. Stadig stigning ger `G * (P - P_req) / P0`.
-- Bladen har massa: motoreffekten byter direkt, men varvet följer efter, åt båda hållen.
-- Utan motor faller helikoptern och autorotationen bromsar fallet.
-- En mjuk sättning mäts med farten i första nedslaget.
+**Fysik** (`test/physics.test.js`)
+- Standardatmosfären: tätheten på Kebnekaise, Mont Blanc, Everest och 15 km, och omvänt höjden från tätheten.
+- Hovringen kräver `σ^−1,5` högt över marken, och hovring på höjden h står still på `P_req(h)` i båda helikoptrarna, även nära marken.
+- Markeffekten: på marken räcker 82 % och 79 % av `P0`. Den är en fjäder: under hovringseffekten hittar helikoptern en höjd nära marken.
+- Stadig stigning ger `G * σ * (P − P_req) / P0`, jämviktshöjden är där hovringen kräver effekten, och fysiken ligger inom 1 % av den stadiga stigningen från 3 minuter.
+- Rotorns tröghet: varvet följer motorn, och räddningshelikoptern är trögare. Utan motor faller helikoptern med 9,81 m/s² tills autorotationen bromsar fallet.
+- Last i kg mot helikopterns vikt. Taket stoppar stigningen.
+- 80 kg och 45 W i skolhelikoptern: lättar aldrig. Höjden blir aldrig negativ. En mjuk sättning mäts med farten i första nedslaget.
 
 **Viktskalning** (tolerans ±0,1 W)
-- `k = 1`: 60 kg → 75,0 W, 80 kg → 100,0 W, 100 kg → 125,0 W.
-- `k = 2/3`: 60 kg → 82,5 W, 100 kg → 116,0 W.
+- Lyfteffekten är vikten gånger växeln: 60 kg → 45 / 60 W, 100 kg → 75 / 100 W i skol- och räddningshelikoptern.
 
 **Motorn**
 - Varje drag gäller för sig, utan medelvärde, och hålls tills nästa drag.
@@ -297,29 +274,26 @@ Ett headless-skript (`npm run simulate`) som kör `ScriptedSource`-profiler geno
 
 ## 12. Standardvärden för blandad publik
 
-Parametrarna i avsnitt 5 är trimmade för vältränade vuxna. På ett event med barn, otränade och elit gäller i stället värdena nedan. De är standard i koden (`config.js`); avsnitt 5 och dess referenstabell finns kvar som grund för fysiktesterna.
+Fysiken har inga rattar (avsnitt 5). Det som skiljer ett event med barn, otränade och elit från en hemmaträning är bara spelflödet nedan och helikoptern: barn flyger skolhelikoptern utan tak, övriga börjar i skolhelikoptern och tar sig till räddningshelikoptern via Kebnekaise.
 
 ### 12.1 Standardvärden
 
-| Namn | Standard | Jämfört med avsnitt 5 |
-|---|---|---|
-| `P_ref` | 60 W (0,75 W/kg vid 80 kg) | 100 W |
-| `H_air` | 1 800 m | 2 700 m |
-| `G` | 20 m/s | 22,5 m/s |
-| τ = `H_air / G` | 90 s | 120 s |
-| `maxSessionS` | 480 s | 600 s |
-| Viktläge | Linjär (`k = 1`) | samma |
+| Namn | Standard |
+|---|---|
+| `maxSessionS` | 480 s |
+| `dt` | 0,05 s |
+| `maxStrokeS` | 3 s |
+| Växeln | 0,75 W/kg (skol), 1,0 W/kg (räddning) |
 
 - Vikten anges som heltal mellan 15 och 200 kg.
-- Sparade inställningar som är exakt de gamla standardvärdena (100 W, 2 700 m, 22,5 m/s, 600 s) byts automatiskt mot de nya. Allt som operatören själv har ändrat behålls.
+- Sparade inställningar med de gamla fysikparametrarna (`P_ref`, `H_air`, `G`, `g`, `rotorTauS`, `weightMode`, `cushion`, `cushionM`, `maxSinkRate`) rensas bort av `sanitize`. Allt annat som operatören har ändrat behålls.
 
-`P0` med standardvärdena (`k = 1`):
+`P0`:
 
-| Vikt | 15 kg | 20 kg | 30 kg | 50 kg | 60 kg | 80 kg | 100 kg | 120 kg |
-|---|---|---|---|---|---|---|---|---|
-| `P0` | 11,25 W | 15 W | 22,5 W | 37,5 W | 45 W | 60 W | 75 W | 90 W |
-
-Med `k = 2/3` ger 30 kg `P0` = 31,2 W. Det rättvisa läget slår alltså hårt mot barn.
+| Vikt | 15 kg | 30 kg | 60 kg | 80 kg | 120 kg |
+|---|---|---|---|---|---|
+| Skolhelikopter | 11,25 W | 22,5 W | 45 W | 60 W | 90 W |
+| Räddningshelikopter | 15 W | 30 W | 60 W | 80 W | 120 W |
 
 ### 12.2 Klasser och topplista per klass
 
@@ -327,52 +301,45 @@ Med `k = 2/3` ger 30 kg `P0` = 31,2 W. Det rättvisa läget slår alltså hårt 
 - För barn visas en påminnelse till operatören: spjäll 3–5, och pall vid behov om barnet inte når handtagen.
 - Topplistan visas per klass. Startskärmen bläddrar själv mellan klasserna (var 8:e sekund) så att publiken ser alla. En sammanlagd lista kan slås på som extra flik i inställningarna.
 - Placering och dagens rekord räknas inom deltagarens klass.
+- Topplistan sparas som `skierg.leaderboard.v2`. Höjderna i v1 flögs med den gamla modellen och ligger kvar orörda.
 
 ### 12.3 Förväntat utfall och balanskontroll
 
-Förväntad maxhöjd efter 240 s jämn effekt:
+Förväntad maxhöjd efter 8 min jämn effekt, utan tak:
 
-| Person | Vikt | Effekt | Maxhöjd |
-|---|---|---|---|
-| Barn | 30 kg | 40 W | 1 303 m |
-| Otränad vuxen | 70 kg | 110 W | 1 834 m |
-| Motionär | 80 kg | 180 W | 3 350 m |
-| Stark SkiErg-användare | 80 kg | 300 W | 6 700 m |
-| Elit | 90 kg | 420 W | 8 747 m |
+| Person | Vikt | Effekt | Skolhelikopter | Räddningshelikopter |
+|---|---|---|---|---|
+| Barn | 30 kg | 40 W | 2 480 m | 1 479 m |
+| Otränad vuxen | 70 kg | 110 W | 3 310 m | 2 385 m |
+| Motionär | 80 kg | 180 W | 5 279 m | 4 478 m |
+| Stark SkiErg-användare | 80 kg | 300 W | 8 316 m | 7 580 m |
+| Elit | 90 kg | 420 W | 9 646 m | 8 899 m |
 
-Balanskontroll för en stark person på 80 kg. Den bästa insatsen ska ligga på 3–5 minuter:
+I spelet når vuxna högst Kebnekaise i skolhelikoptern.
+
+Balanskontroll för en stark person på 80 kg i räddningshelikoptern. Det bästa passet är ungefär hela passet, eftersom riktig luft närmar sig taket långsamt:
 
 | Insats | Maxhöjd |
 |---|---|
-| 30 s @ 450 W | 3 317 m |
-| 3 min @ 320 W | 6 744 m |
-| 5 min @ 295 W | 6 799 m |
-| 10 min @ 260 W | 5 992 m |
-| 60 min @ 200 W | 4 200 m |
+| 30 s @ 450 W | 2 107 m |
+| 3 min @ 320 W | 5 485 m |
+| 5 min @ 295 W | 6 470 m |
+| 8 min @ 270 W | 6 939 m |
+| 10 min @ 260 W | 7 030 m |
+| 60 min @ 200 W | 5 927 m |
 
-Strategisimulatorn (`npm run simulate`) skriver ut båda tabellerna med aktuella parametrar, plus slutspurt (4 min @ 250 W + 30 s @ 380 W) och för hård start (1 min @ 380 W + 3 min @ 240 W).
+Strategisimulatorn (`npm run simulate`) skriver ut tabellerna för båda helikoptrarna, med stadig stigning, fysiken, spelet och taket, plus slutspurt (7 min @ 260 W + 1 min @ 350 W) och för hård start (2 min @ 350 W + 6 min @ 240 W). `--set rotorTauS=1` provar ett annat datablad.
 
-### 12.4 Kalibrering för operatören
+### 12.4 Förväntat utfall i inställningspanelen
 
-Inställningspanelen visar förväntat utfall och balanskontroll omräknade med de värden som står i panelen, plus τ. Procedur:
-
-1. Kör själv ett fyraminuterspass och notera maxhöjden.
-2. Testa med minst en otränad vuxen och ett barn.
-3. Justera enligt tabellen:
-
-| Problem | Åtgärd |
-|---|---|
-| Någon lättar inte inom 30 s | Sänk `P_ref` i steg om 10 W |
-| Alla höjder känns för stora eller för små | Ändra `H_air` och `G` med samma faktor. Höjdskalan ändras men inte balansen |
-| Passen blir för långa | Höj `G` utan att ändra `H_air` (τ sjunker) |
-| Korta explosiva pass vinner för ofta | Sänk `G` utan att ändra `H_air` (τ ökar) |
+Inställningspanelen visar testpersonerna i båda helikoptrarna, med taket i skolhelikoptern, och balanskontrollen (`calibration.js`). Det finns inget att kalibrera på plats.
 
 ### 12.5 Tester
 
-`test/defaults.test.js` kontrollerar standardvärdena, `P0`-tabellen, förväntat utfall och balanskontrollen (analytiskt ±0,5 %, fysiken ±1 %), viktgränserna 15–200 kg, att förhandsvisningen räknas om, klasserna och topplistan per klass.
+`test/defaults.test.js` kontrollerar standardvärdena, `P0`-tabellen, förväntat utfall och balanskontrollen (stadig stigning ±0,5 %, fysiken ±1 %), att det bästa passet är ungefär hela passet, förhandsvisningen med taket, viktgränserna 15–200 kg, klasserna och topplistan per klass.
 
 ## 13. Öppna punkter
 
-- Standardparametrarna bygger på en antagen effektkurva. `G` och `H_air` ska trimmas efter tester med riktiga deltagare.
-- Om linjärt eller rättvist viktläge ska vara standard.
+- Databladen är uppskattningar från riktiga helikoptrar. Rotorns tröghet ska provas på riktig erg (`physics-plan.md` §7).
+- Topplistan blandar skol- och räddningshelikoptern inom klassen.
 - Om vågen ska kopplas direkt till spelet.

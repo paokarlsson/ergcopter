@@ -43,16 +43,16 @@ test('en övning flygs med skolhelikoptern', () => {
   assert.equal(game.state, 'READY');
   assert.equal(game.helicopter.id, 'school');
   takeOff(game, clock);
-  assert.equal(game.flight.cfg.maxSinkRate, 0);
-  assert.equal(game.flight.cfg.ceiling, 1500);
+  assert.equal(game.flight.cfg.ceiling, 2097);
+  assert.equal(game.flight.cfg.liftWkg, 0.75);
 });
 
-test('fri flygning använder standardhelikoptern', () => {
+test('fri flygning utan räddningshelikoptern: skolhelikoptern med taket som prov', () => {
   const { game, clock } = inMenu();
   game.choose(null);
   takeOff(game, clock);
-  assert.equal(game.helicopter, null);
-  assert.equal(game.flight.cfg.maxSinkRate, 0);
+  assert.equal(game.helicopter.id, 'school');
+  assert.equal(game.ceilingTest, 2097);
   assert.equal(game.run, null);
 });
 
@@ -69,7 +69,7 @@ test('godkänd hovring avslutar passet med resultatet och går tillbaka till men
   const { game, clock, finished } = inMenu();
   game.choose(getExercise('hover'));
   takeOff(game, clock);
-  const hold = (f) => f.requiredPower(300) + f.P0 * Math.max(-0.3, Math.min(0.3, (300 - f.h) / 100));
+  const hold = (f) => f.requiredPower(330) + f.P0 * Math.max(-0.3, Math.min(0.3, (330 - f.h) / 100)); // strax ovanför linjen
   clock.row(hold, 200);
   assert.equal(game.state, 'FINISHED');
   assert.equal(finished.length, 1);
@@ -173,7 +173,7 @@ test('nextExercise: första ej godkända övningen, annars null', async () => {
   const { nextExercise } = await import('../public/game/core/progress.js');
   const { EXERCISES } = await import('../public/game/core/exercise.js');
   assert.equal(nextExercise(EXERCISES, new Set()).id, 'first-lift');
-  assert.equal(nextExercise(EXERCISES, new Set(['first-lift', 'altitude'])).id, 'bounce');
+  assert.equal(nextExercise(EXERCISES, new Set(['first-lift', 'altitude'])).id, 'hover');
   assert.equal(nextExercise(EXERCISES, new Set(EXERCISES.map((e) => e.id))), null);
 });
 
@@ -242,7 +242,7 @@ test('karriären: en ny lektion per dag och ett försök på uppflygningen per d
   p.record('Kim', flown('lesson', 'lesson-1', [['first-lift', 3]]), MON);
   c = careerState(p.profile('Kim'), today);
   assert.deepEqual(c.lessons.map((l) => l.state), ['done', 'tomorrow', 'later', 'later']);
-  assert.equal(c.suggestion.id, 'bounce', 'i väntan på nästa lektion: en övning som inte är godkänd');
+  assert.equal(c.suggestion.id, 'hover', 'i väntan på nästa lektion: en övning som inte är godkänd');
   assert.equal(careerState(p.profile('Kim'), today, { lessonPerDay: false }).lessons[1].state, 'next');
   assert.equal(careerState(p.profile('Kim'), '2026-09-29').suggestion, LESSONS[1]);
 
@@ -273,9 +273,9 @@ test('lektion och uppflygning flygs med skolhelikoptern, fri flygning med den eg
   game.choose(LESSONS[0]);
   assert.equal(game.helicopter.id, 'school');
   game.escape();
-  game.setOwnHelicopter(getHelicopter('rescue'));
+  game.setRescue(true);
   game.choose(null);
-  assert.equal(game.helicopter.id, 'rescue');
+  assert.equal(game.helicopter, getHelicopter('rescue'));
 });
 
 test('motorstopp i spelet: dragen räknas inte och effekten är noll', () => {

@@ -4,12 +4,10 @@
 import { pathHeight } from './exercise.js';
 
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+const CLIMB_SPEED = 6; // m/s: stigfarten piloten siktar på
 
-/**
- * @param {{ landSpeed?: number }} [opts]
- *   landSpeed:  sjunkhastighet (m/s) piloten siktar på vid sättningen
- */
-export function autopilot({ landSpeed = 0.8 } = {}) {
+/** Piloten: ger effekten för nästa drag utifrån steget. */
+export function autopilot() {
   return ({ flight: f, step }) => {
     const req = (h) => f.requiredPower(h);
     // Håll en höjd: behovet där plus en rättelse mot målet (max ±share · P0).
@@ -18,19 +16,16 @@ export function autopilot({ landSpeed = 0.8 } = {}) {
     const recover = () => (f.v < -3 ? req() + 1.2 * f.P0 : hold(f.h));
     switch (step.type) {
       case 'climb':
-        return req(step.to + 150);
+        // Stig i jämn fart och sakta in mot målet: hovringseffekten ändras lite med höjden.
+        return f.powerForSpeed(clamp((step.to + 30 - f.h) / 5, 2, CLIMB_SPEED));
       case 'above':
         return hold(step.floor + 25, 0.3, 100);
       case 'hover':
       case 'winch':
         return hold(step.at, 0.3, step.tol * 4);
-      case 'land': {
-        const v = -clamp(f.h / 15, landSpeed, 6);
-        return req() + (v * f.P0) / f.cfg.G;
-      }
       case 'freefall':
         if (step.phase === 'takeover') return hold(f.h);
-        if (step.phase === 'armed') return f.h < step.from ? req(step.from + 100) : null;
+        if (step.phase === 'armed') return f.h < step.from ? f.powerForSpeed(clamp((step.from + 30 - f.h) / 5, 2, CLIMB_SPEED)) : null;
         return f.h <= step.gate ? recover() : null;
       case 'engineout':
         if (step.phase === 'restart' || step.phase === 'takeover') return recover();

@@ -3,8 +3,8 @@
 // Fjällräddaren-menyn i career.js, resultatet i results.js och flygloggarna i logplayer.js.
 // All text från användare eller datakällor sätts med textContent.
 
-import { CONFIG_SCHEMA, CHILD_CLASS, CHILD_REMINDER, formatMilestones, parseMilestones, sanitize } from '../core/config.js';
-import { preview, CALIBRATION_STEPS, CALIBRATION_ACTIONS, PERSON_SECONDS, BALANCE_MASS } from '../core/calibration.js';
+import { CONFIG_SCHEMA, CHILD_CLASS, CHILD_REMINDER, formatMilestones, parseMilestones } from '../core/config.js';
+import { preview, PERSON_SECONDS, BALANCE_MASS } from '../core/calibration.js';
 import { fmtM } from './render.js';
 import { starText, programOf } from '../core/exercise.js';
 
@@ -67,11 +67,6 @@ export class GameUI {
     this.toastTimer = null;
     this.toastQueue = [];
     this.settingsBase = null;
-    this.#buildCalibrationHelp();
-    // Förhandsvisningen räknas om medan operatören ändrar värden (spec §12.4).
-    this.el.settingsFields.addEventListener('input', () => {
-      if (this.settingsBase) this.renderPreview(sanitize(this.readSettings(this.settingsBase)));
-    });
   }
 
   // --- Skärmar ------------------------------------------------------------------
@@ -386,7 +381,7 @@ export class GameUI {
   openSettings(cfg) {
     this.settingsBase = cfg;
     this.fillSettings(cfg);
-    this.renderPreview(cfg);
+    this.renderPreview();
     this.el.settings.showModal();
   }
 
@@ -394,42 +389,40 @@ export class GameUI {
   refreshSettings(cfg) {
     this.settingsBase = cfg;
     this.fillSettings(cfg);
-    this.renderPreview(cfg);
+    this.renderPreview();
   }
 
-  /** Spec §12.3–12.4: förväntat utfall och balanskontroll med givna parametrar, plus τ. */
-  renderPreview(cfg) {
-    const p = preview(cfg);
-    const tauLine = document.createElement('p');
-    tauLine.className = 'preview-tau';
-    tauLine.textContent = `τ = H_air / G = ${Math.round(p.tau)} s`;
-
-    const persons = table(
-      ['Person', 'Vikt', 'Effekt', 'P0', `Maxhöjd efter ${PERSON_SECONDS} s`],
-      p.persons.map((x) => [x.name, `${x.mass} kg`, `${x.power} W`, `${fmtW(x.P0)} W`, x.h > 0 ? `${fmtM(x.h)} m` : 'lättar inte'])
-    );
+  /** Spec §12.3: förväntat utfall i varje helikopter och balanskontrollen. Fysiken har inga rattar. */
+  renderPreview() {
+    const p = preview();
+    const parts = [];
+    for (const heli of p.helicopters) {
+      const line = document.createElement('p');
+      line.className = 'preview-tau';
+      const roof = heli.ceiling > 0 ? `, tak ${fmtM(heli.ceiling)} m utom för barn` : ', inget tak';
+      line.textContent = `${heli.name}: ${heli.liftWkg.toLocaleString('sv-SE')} W/kg${roof}`;
+      parts.push(
+        line,
+        table(
+          ['Person', 'Vikt', 'Effekt', 'P0', `Maxhöjd på ${PERSON_SECONDS / 60} min`],
+          heli.persons.map((x) => [
+            x.name,
+            `${x.mass} kg`,
+            `${x.power} W`,
+            `${fmtW(x.P0)} W`,
+            x.h > 0 ? `${fmtM(x.h)} m${x.capped ? ' (taket)' : ''}` : 'lättar inte',
+          ])
+        )
+      );
+    }
     const best = p.balance.reduce((a, b) => (b.h > a.h ? b : a));
-    const balance = table(
-      [`Insats (${BALANCE_MASS} kg)`, 'Effekt', 'Maxhöjd'],
-      p.balance.map((b) => [b.label + (b === best ? ' ★' : ''), `${b.power} W`, `${fmtM(b.h)} m`])
+    parts.push(
+      table(
+        [`Insats (${BALANCE_MASS} kg, räddning)`, 'Effekt', 'Maxhöjd'],
+        p.balance.map((b) => [b.label + (b === best ? ' ★' : ''), `${b.power} W`, `${fmtM(b.h)} m`])
+      )
     );
-    const verdict = document.createElement('p');
-    verdict.className = 'preview-verdict';
-    const ok = best.s >= 180 && best.s <= 300;
-    verdict.dataset.ok = String(ok);
-    verdict.textContent = ok
-      ? `Bästa insatsen: ${best.label} – inom målet 3–5 minuter.`
-      : `Bästa insatsen: ${best.label} – utanför målet 3–5 minuter.`;
-    this.el.settingsPreview.replaceChildren(tauLine, persons, balance, verdict);
-  }
-
-  #buildCalibrationHelp() {
-    $('calibration-steps').replaceChildren(
-      ...CALIBRATION_STEPS.map((text) => Object.assign(document.createElement('li'), { textContent: text }))
-    );
-    $('calibration-actions').tBodies[0].replaceChildren(
-      ...CALIBRATION_ACTIONS.map((cells) => row(cells))
-    );
+    this.el.settingsPreview.replaceChildren(...parts);
   }
 
   closeSettings() {

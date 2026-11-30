@@ -5,8 +5,8 @@ import { Game, ANONYMOUS_NAME } from '../public/game/core/game.js';
 
 const cfg = { ...DEFAULT_CONFIG };
 
-/** Spelare på 80 kg (P0 = 100 W) i FLYING, med kontrollerad klocka. */
-function flying(overrides = {}) {
+/** Vuxen spelare på 80 kg i skolhelikoptern (P0 = 60 W) i FLYING, med kontrollerad klocka. */
+function flying(overrides = {}, klass = 'Vuxen') {
   const game = new Game({ ...cfg, ...overrides });
   const events = { state: [], milestone: [], finish: [] };
   for (const k of Object.keys(events)) game.on(k, (e) => events[k].push(e));
@@ -29,7 +29,7 @@ function flying(overrides = {}) {
   };
   game.tick(t);
   game.openSetup();
-  assert.equal(game.submitSetup({ name: 'Testa', mass: 80, klass: 'Vuxen' }), null);
+  assert.equal(game.submitSetup({ name: 'Testa', mass: 80, klass }), null);
   game.choose(null); // fri flygning
   game.startCountdown();
   clock.advance(game.cfg.countdownS + 0.05);
@@ -104,7 +104,7 @@ test('slut 4: Esc under flygning sparar resultatet', () => {
 
 test('står kvar på marken utan att passet tar slut innan man flugit', () => {
   const { game, clock } = flying();
-  clock.row(50, 60); // under P0 (60 W vid 80 kg) men drar hela tiden
+  clock.row(40, 60); // under det som krävs på marken (49 W vid 80 kg) men drar hela tiden
   assert.equal(game.state, 'FLYING');
   assert.equal(game.flight.hMax, 0);
 });
@@ -174,15 +174,52 @@ test('så högt som möjligt går från inmatningen direkt till READY med egen h
   const game = new Game(cfg);
   const seen = [];
   game.on('state', ({ to }) => seen.push(to));
-  const own = { id: 'rescue', ceiling: 0 };
-  game.setOwnHelicopter(own);
+  game.setRescue(true);
   game.openSetup('free');
   assert.equal(game.submitSetup({ name: 'A', mass: 80, age: 30 }), null);
   assert.deepEqual(seen, ['SETUP', 'READY']);
   assert.equal(game.exercise, null);
-  assert.equal(game.helicopter, own);
+  assert.equal(game.helicopter.id, 'rescue');
   game.escape(); // ingen meny i det här läget: tillbaka till startskärmen
   assert.equal(game.state, 'IDLE');
+  assert.equal(game.rescue, false, 'nästa deltagare börjar om');
+});
+
+test('helikoptern i fri flygning: barn skolhelikoptern utan tak, vuxna med tak vid Kebnekaise', () => {
+  const pick = (age, rescue = false) => {
+    const game = new Game(cfg);
+    game.setRescue(rescue);
+    game.openSetup('free');
+    game.submitSetup({ name: 'A', mass: 40, age });
+    return game.helicopter;
+  };
+  assert.deepEqual([pick(10).id, pick(10).ceiling], ['school', 0]);
+  assert.deepEqual([pick(15).id, pick(15).ceiling], ['school', 2097]);
+  assert.deepEqual([pick(40).id, pick(40).ceiling], ['school', 2097]);
+  assert.deepEqual([pick(40, true).id, pick(40, true).ceiling], ['rescue', 0]);
+});
+
+test('når en vuxen Kebnekaise i skolhelikoptern slutar passet som godkänt för räddningshelikoptern', () => {
+  const { game, clock, events } = flying();
+  for (let s = 0; s < 200 && game.state === 'FLYING'; s += 1.5) {
+    clock.stroke(300);
+    clock.advance(1.5);
+  }
+  assert.equal(game.state, 'FINISHED');
+  assert.equal(events.finish[0].reason, 'ceiling');
+  assert.equal(events.finish[0].helicopter, 'school');
+  assert.equal(Math.round(events.finish[0].hMax), 2097);
+  assert.match(game.log.toText(), /taket nått: 2097 m/);
+  game.setRescue(true);
+  game.again(); // flyg igen: nu med räddningshelikoptern
+  assert.equal(game.helicopter.id, 'rescue');
+});
+
+test('barn har inget tak i skolhelikoptern och flyger förbi Kebnekaise', () => {
+  const { game, clock } = flying({}, 'Barn');
+  clock.row(300, 200);
+  assert.equal(game.state, 'FLYING');
+  assert.ok(game.flight.h > 2097, `${game.flight.h.toFixed(0)} m`);
 });
 
 test('flyg igen: samma deltagare tillbaka till READY, och resultatet har dragen', () => {

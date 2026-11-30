@@ -16,7 +16,7 @@ const GROUND_MARGIN_PX = 56; // marken så här högt upp när man står på den
 const CLOUD_LAYER_M = 170;
 const SKY_TOP_M = 9000; // här är himlen som mörkast
 const GAUGE_STEPS_M = [2000, 3000, 5000, 7000, 9500];
-const SCHOOL_GAUGE_STEPS_M = [250, 500, 1000, 1500]; // skolhelikopterns tak är 1 500 m
+const SCHOOL_GAUGE_STEPS_M = [250, 500, 1000, 1500]; // övningarna går upp till 1 000 m
 const GAUGE_X = 46; // höjdskalan till vänster
 const GAUGE_TOP_PX = 100; // plats för övningens rubrik ovanför
 const GAUGE_TOP_FREE = 0.055; // i fri flygning börjar skalan nära överkanten (andel av höjden)
@@ -158,7 +158,6 @@ export class GameRenderer {
    * @param {number} [v.heliX, v.heliY] helikopterns plats, andel av bredd och höjd (glider dit)
    * @param {number} [v.dusk]           0–1, kvällsljus på start- och resultatskärmen (glider dit)
    * @param {object[]} [v.guides]        övningens hjälplinjer (exercise.js stepGuides)
-   * @param {boolean} [v.landingPad]     markera landningsplatsen under helikoptern
    * @param {boolean} [v.workshop]       verkstaden vid startplatsen (övningar)
    * @param {boolean} [v.blind]          i moln: bara helikoptern syns, inga linjer eller skalor
    * @param {object} [v.parked]          helikopter som står parkerad vid verkstan (livery)
@@ -433,7 +432,6 @@ export class GameRenderer {
     if (v.workshop && padX > -460) drawWorkshop(ctx, padX - 330, groundY, c);
     if (v.parked && padX > -700) drawParked(ctx, padX + 320, groundY, v.parked, c);
     if (padX > -160) drawPad(ctx, padX, groundY, c);
-    if (v.landingPad) drawLandingRing(ctx, hx, groundY, t, c);
   }
 
   /**
@@ -857,20 +855,6 @@ function drawPad(ctx, x, groundY, c) {
   ctx.fillRect(-12, -16, 6, 32);
   ctx.fillRect(6, -16, 6, 32);
   ctx.fillRect(-6, -3, 12, 6);
-  ctx.restore();
-}
-
-/** Landningen: en pulserande grön ring på plattan under helikoptern. */
-function drawLandingRing(ctx, x, groundY, t, c) {
-  const pulse = 0.5 + 0.5 * Math.sin(t * 4);
-  ctx.save();
-  ctx.strokeStyle = c.guide;
-  ctx.shadowColor = c.guide;
-  ctx.shadowBlur = 10 + 10 * pulse;
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.ellipse(x, groundY + 1, 70 + 6 * pulse, 8 + 0.7 * pulse, 0, 0, Math.PI * 2);
-  ctx.stroke();
   ctx.restore();
 }
 

@@ -4,17 +4,7 @@
 import { DEFAULT_MILESTONES, LEGACY_MILESTONES } from './milestones.js';
 
 export const DEFAULT_CONFIG = Object.freeze({
-  // Fysik (spec §5, §12.1)
-  P_ref: 60, // W, lyfteffekt vid referensvikten (0,75 W/kg vid 80 kg)
-  m_ref: 80, // kg
-  weightMode: 'linear', // 'linear' (k = 1, standard) | 'fair' (k = 2/3)
-  H_air: 1800, // m, vid h = H_air krävs dubbla lyfteffekten
-  G: 20, // m/s, stighastighet vid en hel P0 överskott
-  g: 15, // m/s², tyngdacceleration. Farten följer effekten på ungefär 3G / 2g sekunder (jorden 9,81 ger 3 s)
-  rotorTauS: 0.5, // s, rotorbladens massa: tidskonstanten för varvet vid hovring vid marken
-  maxSinkRate: 0, // m/s, 0 = av
-  cushion: 3, // 1/s, luftkuddens broms på sjunket vid marken (plan.md §3.1), 0 = av
-  cushionM: 4, // m, luftkuddens räckvidd: bromsen avtar till en tredjedel på så här hög höjd
+  // Fysik (spec §5). Allt annat kommer ur fysiken och helikopterns datablad (helicopters.js).
   dt: 0.05, // s, fysikens tidssteg
 
   // Motorn (spec §4)
@@ -38,9 +28,6 @@ export const DEFAULT_CONFIG = Object.freeze({
   milestones: DEFAULT_MILESTONES, // se milestones.js
 });
 
-/** Grundspelets standardvärden (spec §5) – sparade värden som är exakt dessa byts mot de nya (spec §12.1). */
-const PREVIOUS_DEFAULTS = { P_ref: 100, H_air: 2700, G: 22.5, maxSessionS: 600 };
-
 /** Klasser (spec §12.2). Bara klassen sparas, aldrig åldern. */
 export const CLASSES = [
   { name: 'Barn', ages: 'till och med 12 år', maxAge: 12 },
@@ -57,16 +44,6 @@ export function classForAge(age) {
   return CLASSES.find((c) => age <= c.maxAge).name;
 }
 
-/** Viktexponenten k för ett viktläge. */
-export function weightExponent(cfg) {
-  return cfg.weightMode === 'fair' ? 2 / 3 : 1;
-}
-
-/** P0: effekt som krävs för att sväva vid marken för en viss kroppsvikt. */
-export function liftPower(cfg, bodyMass) {
-  return cfg.P_ref * (bodyMass / cfg.m_ref) ** weightExponent(cfg);
-}
-
 export const MIN_MASS = 15;
 export const MAX_MASS = 200;
 
@@ -74,17 +51,6 @@ export const MAX_MASS = 200;
  * Beskriver inställningarna för operatörspanelen. `type`: number | select | bool | milestones.
  */
 export const CONFIG_SCHEMA = [
-  { group: 'Fysik', key: 'weightMode', label: 'Viktläge', type: 'select',
-    options: [['linear', 'Linjär (k = 1, W/kg) – standard'], ['fair', 'Rättvis (k = 2/3) – slår hårt mot barn']] },
-  { group: 'Fysik', key: 'P_ref', label: 'P_ref – lyfteffekt vid referensvikt (W)', type: 'number', min: 5, max: 1000, step: 1 },
-  { group: 'Fysik', key: 'm_ref', label: 'm_ref – referensvikt (kg)', type: 'number', min: 15, max: 200, step: 1 },
-  { group: 'Fysik', key: 'H_air', label: 'H_air – luftens uttunning (m)', type: 'number', min: 100, max: 100000, step: 10 },
-  { group: 'Fysik', key: 'G', label: 'G – stigförmåga (m/s vid en P0 överskott, inte tyngdacceleration)', type: 'number', min: 0.1, max: 1000, step: 0.1 },
-  { group: 'Fysik', key: 'g', label: 'g – tyngdacceleration (m/s², jorden 9,81; högre = kvickare)', type: 'number', min: 1, max: 100, step: 0.1 },
-  { group: 'Fysik', key: 'rotorTauS', label: 'Rotorbladens massa (s: hur fort varvet följer motorn vid marken)', type: 'number', min: 0.05, max: 10, step: 0.05 },
-  { group: 'Fysik', key: 'cushion', label: 'Luftkudden vid marken (1/s: hur hårt sjunket bromsas, 0 = av)', type: 'number', min: 0, max: 20, step: 0.5 },
-  { group: 'Fysik', key: 'cushionM', label: 'Luftkuddens räckvidd (m)', type: 'number', min: 0.5, max: 50, step: 0.5 },
-  { group: 'Fysik', key: 'maxSinkRate', label: 'Max sjunkhastighet (m/s, 0 = av)', type: 'number', min: 0, max: 1000, step: 0.5 },
   { group: 'Fysik', key: 'dt', label: 'Tidssteg dt (s)', type: 'number', min: 0.01, max: 0.2, step: 0.01 },
   { group: 'Motor', key: 'maxStrokeS', label: 'Längsta tid ett drag driver motorn (s)', type: 'number', min: 1, max: 10, step: 0.5 },
   { group: 'Spel', key: 'countdownS', label: 'Nedräkning (s)', type: 'number', min: 0, max: 10, step: 1 },
@@ -106,9 +72,6 @@ export function loadConfig(storage = safeStorage()) {
   try {
     const saved = JSON.parse(storage?.getItem(STORAGE_KEY) ?? 'null') ?? {};
     if (isLegacyMilestones(saved.milestones)) delete saved.milestones; // gamla standardlistan → nya
-    for (const [key, old] of Object.entries(PREVIOUS_DEFAULTS)) {
-      if (saved[key] === old) delete saved[key]; // gamla standardvärden → nya
-    }
     return sanitize({ ...DEFAULT_CONFIG, ...saved });
   } catch {
     return sanitize({ ...DEFAULT_CONFIG });

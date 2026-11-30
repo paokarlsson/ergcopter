@@ -1,20 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_CONFIG, liftPower } from '../public/game/core/config.js';
+import { getHelicopter, liftPower } from '../public/game/core/helicopters.js';
 
 const near = (actual, expected) =>
   assert.ok(Math.abs(actual - expected) <= 0.1, `${actual.toFixed(3)} W, väntat ${expected} W ±0,1`);
 
-// Grundspelets P_ref = 100 W (spec §6). P0-tabellen för blandad publik (spec §12.1) testas i defaults.test.js.
-test('k = 1 (linjär): 60 → 75, 80 → 100, 100 → 125 W', () => {
-  const cfg = { ...DEFAULT_CONFIG, P_ref: 100, weightMode: 'linear' };
-  near(liftPower(cfg, 60), 75.0);
-  near(liftPower(cfg, 80), 100.0);
-  near(liftPower(cfg, 100), 125.0);
+// En regel (spec §6): kroppsvikten gånger helikopterns växel. P0-tabellen testas i defaults.test.js.
+test('lyfteffekten är vikten gånger växeln: 60 → 45 / 60 W, 100 → 75 / 100 W', () => {
+  near(liftPower(getHelicopter('school'), 60), 45);
+  near(liftPower(getHelicopter('rescue'), 60), 60);
+  near(liftPower(getHelicopter('school'), 100), 75);
+  near(liftPower(getHelicopter('rescue'), 100), 100);
 });
 
-test('k = 2/3 (rättvis): 60 → 82,5, 100 → 116,0 W', () => {
-  const cfg = { ...DEFAULT_CONFIG, P_ref: 100, weightMode: 'fair' };
-  near(liftPower(cfg, 60), 82.5);
-  near(liftPower(cfg, 100), 116.0);
+test('dubbla vikten kräver dubbla effekten: inget viktläge som jämnar ut', () => {
+  const heli = getHelicopter('rescue');
+  assert.equal(liftPower(heli, 120) / liftPower(heli, 60), 2);
 });

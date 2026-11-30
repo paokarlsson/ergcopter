@@ -3051,24 +3051,9 @@ dialog#settings .settings-field input[type='checkbox'] {
 .preview-table td:first-child {
   text-align: left;
 }
-#calibration-actions th,
-#calibration-actions td {
-  text-align: left;
-}
-.preview-verdict {
-  margin: 0 0 8px;
-  font-weight: 600;
-  color: var(--good);
-}
-.preview-verdict[data-ok='false'] {
-  color: var(--bad);
-}
-.calibration {
-  margin: 8px 0;
-}
-.calibration summary {
-  cursor: pointer;
-  font-weight: 600;
+.preview-note {
+  margin: 0 0 12px;
+  color: var(--muted);
 }
 
 .debug {

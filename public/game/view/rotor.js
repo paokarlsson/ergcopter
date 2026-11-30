@@ -39,7 +39,7 @@ export class Rotor {
   /**
    * @param {number} dt s
    * @param {number} ratio effekt/P0 när det saknas kraftdata, eller fysikens rotorvarv när `physics`
-   * @param {boolean} [physics] ratio är fysikens rotorvarv (1 = hovringsvarv vid marken)
+   * @param {boolean} [physics] ratio är fysikens rotorvarv (1 = hovringsvarv vid havsnivån)
    */
   step(dt, ratio, physics = false) {
     this.time += dt;

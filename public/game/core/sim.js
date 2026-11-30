@@ -5,15 +5,19 @@ import { Engine } from './engine.js';
 import { ScriptedSource } from '../../shared/sources/scripted.js';
 import { ExerciseRun } from './exercise.js';
 import { Game } from './game.js';
-import { DEFAULT_CONFIG, liftPower } from './config.js';
-import { getHelicopter } from './helicopters.js';
+import { DEFAULT_CONFIG } from './config.js';
+import { PHYSICS_FIELDS } from './helicopters.js';
 import { findProgram } from './lessons.js';
 
 const MAX_COAST_STEPS = 20 * 600; // säkerhetsgräns för uppbromsningen efter profilen
 
+/** Uppspelningen flygs med den här vikten: effekten i loggen är relativ P0. */
+const REPLAY_MASS = 80;
+
 /**
  * Kör profilen genom ScriptedSource → Engine → Flight tills
  * helikoptern landat efter passet (eller maxTail sekunder efter).
+ * @param {object} cfg  konfiguration med helikopterns datablad (helicopterConfig)
  * @returns {{ hMax: number, tHMax: number, flight: Flight }}
  */
 export function runProfile(cfg, bodyMass, profile, { spm = 40, maxTailS = 3600 } = {}) {
@@ -105,30 +109,31 @@ export function flyGame(game, pilot, { spm = 40, maxS = 3600 } = {}) {
 
 /**
  * Spelar upp en flyglogg (parseLog i flightlog.js) genom spelet igen: samma drag vid
- * samma flygtid och samma slump. `overrides` ändrar parametrar, t.ex. { g: 10 }, för att
- * se hur samma drag hade flugit. Effekten i loggen är relativ P0, så uppspelningen flygs
- * med referensvikten och blir lika som originalet så när som på avrundningen.
+ * samma flygtid och samma slump. Helikopterns datablad tas från loggen, och `overrides`
+ * ändrar parametrar, t.ex. { rotorTauS: 1 }, för att se hur samma drag hade flugit.
+ * Effekten i loggen är relativ P0, så uppspelningen flygs med en fast vikt och blir lika
+ * som originalet så när som på avrundningen.
  * @returns {Game} spelet efter flygningen, med game.result och en ny game.log
  */
 export function replayLog(log, overrides = {}) {
   const cfg = { ...DEFAULT_CONFIG, ...log.cfg, ...log.game, ...overrides };
+  const fromLog = Object.fromEntries(PHYSICS_FIELDS.filter((k) => Number.isFinite(log.cfg[k])).map((k) => [k, log.cfg[k]]));
   const rands = [...log.rands];
-  const game = new Game(cfg, { rand: () => rands.shift() ?? 0.5 });
-  const mass = Math.round(cfg.m_ref);
-  const P0 = liftPower(cfg, mass);
+  const game = new Game(cfg, { rand: () => rands.shift() ?? 0.5, overrides: { ...fromLog, ...overrides } });
   const half = cfg.dt / 2; // högst ett fysiksteg per tick, så att varje drag hamnar på rätt steg
   let t = 0;
   game.tick(t);
   game.openSetup();
   const klass = ['Barn', 'Ungdom', 'Vuxen'].includes(log.player?.klass) ? log.player.klass : 'Vuxen';
-  const error = game.submitSetup({ name: log.player?.name ?? '', mass, klass });
+  game.setRescue(log.helicopter === 'rescue');
+  const error = game.submitSetup({ name: log.player?.name ?? '', mass: REPLAY_MASS, klass });
   if (error) throw new Error(error);
-  if (!log.program && log.helicopter) game.setOwnHelicopter(getHelicopter(log.helicopter));
   const program = log.program ? findProgram(log.program.id) : null;
   if (log.program && !program) throw new Error(`Okänd övning i loggen: ${log.program.id}`);
   game.choose(program);
   game.startCountdown();
   while (game.state === 'COUNTDOWN') game.tick((t += half));
+  const P0 = game.flight.rotorP0;
 
   // Drag under en paus nådde aldrig motorn. Övriga spelas upp; spelet avgör själv om de räknas.
   const strokes = log.strokes.filter((s) => s.note !== 'paus');

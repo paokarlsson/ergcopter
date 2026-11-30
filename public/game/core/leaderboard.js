@@ -1,7 +1,8 @@
 // Topplista (spec §7, §9). Sparar namn, h_max, tid till h_max, klass och tidsstämpel –
 // aldrig vikt eller watt.
 
-const STORAGE_KEY = 'skierg.leaderboard.v1';
+// v2: den riktiga fysiken (physics-plan.md). Höjderna i v1 flögs med en annan modell och ligger kvar orörda.
+const STORAGE_KEY = 'skierg.leaderboard.v2';
 
 export class Leaderboard {
   /** @param {Storage|null} storage  localStorage i webbläsaren, en fejk i tester */

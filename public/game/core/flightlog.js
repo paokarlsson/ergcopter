@@ -20,12 +20,14 @@ const DENSE_ACCEL = 2; // m/s²
 const HOP_M = 0.1; // samma som physics.js: ett lägre skutt räknas inte som att lyfta
 const REVERSAL_MS = 0.5; // farten måste passera ±0,5 m/s för att räknas som en vändning
 
-const PHYSICS_KEYS = ['P_ref', 'm_ref', 'weightMode', 'H_air', 'G', 'g', 'rotorTauS', 'maxSinkRate', 'dt', 'maxStrokeS', 'ceiling'];
+// Helikopterns datablad (helicopters.js PHYSICS_FIELDS), tidssteget och motorn.
+const PHYSICS_KEYS = ['liftWkg', 'massKg', 'rotorR', 'hubH', 'G', 'rotorTauS', 'ceiling', 'dt', 'maxStrokeS'];
 const GAME_KEYS = ['countdownS', 'groundEndS', 'idleEndS', 'maxSessionS'];
 
 /** Hur passet slutade (game.js #finish). */
 const END_TEXT = {
   landed: 'landade',
+  ceiling: 'nådde taket',
   idle: 'inga fler drag',
   time: 'tiden är slut',
   operator: 'avbrutet',
@@ -181,7 +183,6 @@ export class FlightLog {
         t0: this.segments.length ? f.t : 0,
         text,
         type: run.step.type,
-        maxSpeed: run.step.maxSpeed,
       });
       this.event(f.t, `${where.filter(Boolean).join(' · ')}: ${text}`);
     } else if (shape !== this.instructionShape) {
@@ -238,7 +239,7 @@ export class FlightLog {
     head('helikopter', this.helicopter ?? 'standard');
     head('fysik', pairs(PHYSICS_KEYS));
     head('spel', pairs(GAME_KEYS));
-    head('effekt', 'p och P i % av lyfteffekten P0 utan last; 100 % håller höjden vid marken');
+    head('effekt', 'p och P i % av lyfteffekten P0 utan last; 100 % håller helikoptern svävande vid havsnivån');
     head('P0', this.showRaw ? `${fix(this.P0, 2)} W` : null);
     head('slump', this.rands.join(' '));
     head('resultat', this.result ? `${this.outcome} · ${clock(this.result.duration)}` : 'pågår');
@@ -323,18 +324,6 @@ export class FlightLog {
     }
     const tds = this.touchdowns.filter((td) => td.t > t0 + 1e-9 && td.t <= t1 + 1e-9);
     if (tds.length) parts.push(`${tds.length === 1 ? 'sättning' : 'sättningar'} ${tds.map((td) => ms(td.speed)).join(', ')}`);
-    if (seg?.type === 'land') {
-      // Nära marken: hur många drag som hade gett en mjuk sättning om de fått stå kvar.
-      const low = strokes.filter((s) => s.h < LOW_M);
-      const soft = low.filter((s) => s.vs < 0 && s.vs >= -seg.maxSpeed - 1e-9).length;
-      const up = low.filter((s) => s.vs >= 0).length;
-      if (low.length) {
-        parts.push(
-          `under ${LOW_M} m: ${soft} av ${low.length} drag mot mjuk sjunk (0–${dec(seg.maxSpeed)} m/s), ` +
-            `${up} stiger, ${low.length - soft - up} sjunker för fort`
-        );
-      }
-    }
     return parts.join(' · ');
   }
 

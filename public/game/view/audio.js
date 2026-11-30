@@ -37,7 +37,7 @@ export class RotorSound {
   }
 
   /**
-   * @param {number} ratio   motoreffekten/P0, 1 = hovring vid marken
+   * @param {number} ratio   motoreffekten/P0, 1 = hovring vid havsnivån
    * @param {number} omega   rotorns vinkelhastighet (rad/s); motorn går så länge rotorn snurrar
    */
   update(ratio, omega) {
