@@ -2,7 +2,7 @@
 
 En utbyggnad av helikopterspelet (se `spec.md`). Man börjar som aspirant i fjällräddningen, övar moment med en skolhelikopter och får med tiden skarpa räddningsuppdrag. Man väljer alltid själv om man tar ett uppdrag eller en övning.
 
-Status: aspirantens flygskola går att spela: 14 övningar, 4 lektioner och uppflygningen, med profil, loggbok och räddningshelikoptern som belöning. Skarpa uppdrag återstår (se §8).
+Status: aspirantens flygskola går att spela: 13 övningar, 4 lektioner och uppflygningen, med profil, loggbok och räddningshelikoptern som belöning. Skarpa uppdrag återstår (se §8).
 
 ## 1. Grundidé
 
@@ -14,7 +14,7 @@ Status: aspirantens flygskola går att spela: 14 övningar, 4 lektioner och uppf
 
 Det gamla läget mäter i princip bara styrka och kondition. Fjällräddaren ska belöna fler saker:
 
-- **Precision:** hålla sig ovanför en linje, tajma hämtningar och landa mjukt. Alla mål uttrycks relativt den egna lyfteffekten `P0`, så en lätt eller otränad spelare har samma chans. Att hovra på 300 m kräver bara 4 % över `P0`.
+- **Precision:** hålla sig ovanför en linje, hovra i ett band och tajma hämtningar. Alla mål uttrycks relativt den egna lyfteffekten `P0`, så en lätt eller otränad spelare har samma chans. Att hovra på 300 m kräver bara 4 % över `P0`.
 - **Timing och läsförmåga:** sluta och börja veva i rätt ögonblick, parera en luftgrop, utnyttja uppvind.
 - **Hushållning:** fördela krafterna över ett långt uppdrag i stället för att ta ut sig tidigt.
 - **Beslut:** ta uppdraget eller inte, vänta ut vädret, välja flyghöjd, vända i tid.
@@ -52,22 +52,21 @@ Alla övningar är alltid öppna. Varje godkänd övning får 1–3 stjärnor f�
 
 | Id | Övning | Mål |
 |---|---|---|
-| first-lift | Första lyftet | Lyft till 50 m och landa (högst 3 m/s) |
-| bounce | Studsa | Lyft till 30 m och sätt ner mjukt, tre gånger |
+| first-lift | Första lyftet | Ovanför 50 m i 10 s |
 | hover | Hovring | Ovanför 300 m i 30 s |
 | stairs | Trappan | Ovanför 100, 200, 300 och 400 m, 12 s på varje |
-| altitude | Höjdflygning | Stig till 1 000 m och landa mjukt |
+| altitude | Höjdflygning | Ovanför 1 000 m i 15 s |
 | freefall | Fritt fall | Släpp på 1 000 m, hämta upp under 650 m men före 450 m |
 | elevator | Hissen | Tre fall i rad: släpp på 700 m, hämta upp mellan 500 och 330 m |
 | late-catch | Sen hämtning | Släpp på 800 m, vänta till 400 m, hämta upp före 280 m |
-| sandbag | Sandsäcken | Hovra på 150 m ±40 m medan vinschen går, landa med lasten (sandsäck på 25 kg) |
+| sandbag | Sandsäcken | Hovra på 150 m ±40 m medan vinschen går, sedan ovanför 120 m i 15 s med lasten (sandsäck på 25 kg) |
 | engine | Motorstopp | Hovra på 400 m ±50 m; motorn stannar efter 4–12 s, startar 100 m lägre; hämta upp före 180 m |
 | follow | Följ instruktören | Håll dig i nivå (±25 m) med instruktörens helikopter i 80 s, minst 60 % av tiden |
 | clouds | Molnflygning | I moln: ovanför 350 m i 30 s med bara höjdmätaren |
 | patrol | Patrull | Mellan 400 och 500 m i sammanlagt 2 minuter |
 | rings | Ringbanan | Flyg genom minst 7 av 10 ringar |
 
-Stjärnorna bygger på landningsfarten (andel av gränsen), hur nära linjen man ligger (medelhöjden över linjen som andel av 100 m), medelavvikelsen i hovringsbandet, hur djupt under hämtgränsen man hämtar upp (andel av utrymmet ned till golvet), andelen tid i nivå med instruktören och antalet ringar. En övning får stjärnorna från sitt svagaste moment.
+Stjärnorna bygger på hur nära linjen man ligger (medelhöjden över linjen som andel av 100 m), medelavvikelsen i hovringsbandet, hur djupt under hämtgränsen man hämtar upp (andel av utrymmet ned till golvet), andelen tid i nivå med instruktören och antalet ringar. En övning får stjärnorna från sitt svagaste moment.
 
 ### Hovring: ovanför en linje i stället för i ett band
 
@@ -84,7 +83,7 @@ Lektionerna sätter ihop övningar till ett längre pass i samma flygning (`core
 
 | Lektion | Moment | Teaser efteråt |
 |---|---|---|
-| 1 Första lektionen | Första lyftet, Studsa, Hovring | Trappan, följ instruktören och 1 000 m |
+| 1 Första lektionen | Första lyftet, Hovring | Trappan, följ instruktören och 1 000 m |
 | 2 Höjd | Trappan, Följ instruktören, Höjdflygning | Fritt fall |
 | 3 Fritt fall | Fritt fall, Hissen, Sen hämtning | Sandsäcken och motorstopp |
 | 4 Last och nödläge | Sandsäcken, Motorstopp, Molnflygning, Ringbanan | Uppflygningen väntar |
@@ -96,14 +95,11 @@ Lektionerna sätter ihop övningar till ett längre pass i samma flygning (`core
 - **Loggbok:** all flygtid räknas, även fri flygning. Menyn visar total flygtid och hur många dagar man flugit den här veckan. Ingen svit som bryts.
 - **Instruktören minns:** klar-skärmen visar ditt bästa i övningen, och resultatet säger när det blir nytt personbästa.
 
-### 3.1 Mjuk landning
+### 3.1 Ingen landning
 
-- Sjunkhastigheten styrs av hur mycket effekten ligger under behovet: den stadiga farten är `G · σ · (P − P_req) / P0`, och rotorn och helikoptern tar ett par sekunder på sig att komma dit (spec §5). Med 0 W faller skolhelikoptern i ungefär 11 m/s.
-- **Markeffekten** (spec §5): nära marken bär luften under rotorn mer. På marken räcker 82 % av lyfteffekten i skolhelikoptern, och mellan ungefär 85 och 100 % hittar den själv en höjd nära marken och svävar där. Jämna drag mellan ungefär 77 och 83 % sätter ner under 1,5 m/s, så rådet är "dra lugnt, strax under hovringen, och sluta inte dra helt". Med 0 W blir det en hård landning, och stjärnorna kräver fortfarande en lugn sjunk (tre stjärnor under 0,6 m/s när gränsen är 2 m/s).
-- Luftkudden som bromsade sjunket utan att bära togs bort, eftersom den inte var fysik (`physics-plan.md`). Fönstret är smalare än med kudden, så det är det första att prova på ergen.
-- En flare (släpp och ta i vid en linje strax ovanför plattan) provades i simulering men krävde lika exakt tajming nära marken, så den byggdes inte.
-- **Byggt:** fysiken registrerar sjunkhastigheten när helikoptern sätter ner (`flight.touchdown`). Landningssteget underkänner en landning över gränsen.
-- **Flygloggen** (spec §9.1) visar för varje landning hur många drag under 25 m som ledde till en mjuk sjunk och de sista dragen före sättningen. Loggar från riktiga spelare avgör om landningen är för svår. Spelet ska vara mer kul än svårt, så visar loggarna det förenklas landningen.
+- Allt som handlar om att landa mjukt är struket: övningarna Studsa och landningarna i Första lyftet, Höjdflygning och Sandsäcken, uppflygningens moment Landning, landningssteget (`land`), ringen på plattan och sjunkfarten i panelen. Övningar och uppdrag slutar i luften.
+- Varför: med den riktiga fysiken (`physics-plan.md`) sätter skolhelikoptern ner mjukt bara mellan ungefär 77 och 83 % av lyfteffekten. Det är för smalt för att vara kul på ergen.
+- Kvar är fysiken: markeffekten nära marken, och att `flight.touchdown` registrerar farten när helikoptern sätter ner. Flygloggen visar sättningarna, och "så högt som möjligt" slutar fortfarande när man har stått på marken en stund.
 
 ### 3.2 Fritt fall och hämtning
 
@@ -126,16 +122,16 @@ Vinschen går bara medan man är i bandet, men börjar inte om när man lämnar 
 
 ### 3.5 Uppflygningen
 
-Uppflygningen är obligatorisk för att bli junior. Den är fyra moment i ett pass med en examinator, och varje moment bedöms strängt: för tidig hämtning eller ett övertagande underkänner momentet direkt, utan nytt försök. Alla moment flygs ändå, så att protokollet blir komplett.
+Uppflygningen är obligatorisk för att bli junior. Den är tre moment i ett pass med en examinator, och varje moment bedöms strängt: för tidig hämtning eller ett övertagande underkänner momentet direkt, utan nytt försök. Alla moment flygs ändå, så att protokollet blir komplett.
 
 | Moment | Krav |
 |---|---|
 | Lyft och hovring | Ovanför 150 m i 20 s |
 | Fritt fall | Släpp på 800 m, hämta upp under 550 m men före 400 m |
 | Motorstopp | Hovra på 450 m ±50 m; hämta upp före 230 m när motorn startar igen |
-| Landning | Högst 1,5 m/s |
 
-- Uppflygningen är öppen från början. Hämtningarna och landningen under 1,5 m/s kräver att man övat.
+- Uppflygningen är öppen från början. Hämtningarna kräver att man övat.
+- Landningen är struken, som allt annat som handlar om att landa mjukt (§3.1).
 - Precisionshovringen (250 m ±15 m) är struken: den mätte mest hur exakt ergen går att dosera.
 - Underkänd: protokollet visar vad som brast, och med `lessonPerDay` görs omprovet nästa dag.
 - Godkänd: certifikat med namn och datum, konfetti, graden junior och den lätta räddningshelikoptern i fri flygning. Menyn visar första larmet (Suljätten, 845 m) som kommer med uppdragen.
@@ -184,7 +180,7 @@ Egna, påhittade namn på helikoptrarna i stället för riktiga modeller, så sl
 2. **Utflygning:** man stiger till målhöjden.
 3. **Vinsch:** man hovrar inom ±30 m från målhöjden i X sekunder. Det räcker att ligga på rätt effekt.
 4. **Hemflygning:** patienten är ombord, så lasten ökar och man måste flyga ner med den.
-5. **Landning:** man sätter ner helikoptern mjukt vid basen, med sjunkhastighet under en gräns.
+5. **Framme:** uppdraget slutar när man når basen eller sjukhuset. Ingen landning (§3.1).
 
 ### Svårighet
 
@@ -248,8 +244,8 @@ Vädret gör att samma uppdrag blir olika varje gång och att det inte räcker a
 
 1. ✅ **Övningsmotor.** Varje övning är en lista med steg: stig till X, håll X ±Y i Z s, fall till X, landa under V m/s. Motorn är ren logik, enhetstestad och körbar headless, som fysiken. Se `public/game/core/exercise.js`. `npm run exercises` kör övningarna med en autopilot (`tools/autopilot.js`).
 2. ✅ **Skolhelikopter.** Helikoptertyp som datablad, med tak (Kebnekaise) och egen grafik. Se `public/game/core/helicopters.js`. Ljudet återstår.
-3. ✅ **Fjällräddaren-menyn efter inmatningen** (`view/career.js`): rubrik med räddningshelikoptern, namn, grad och loggbok, och karriärens steg som flikar: 1. Flygskolan (lektionerna och sedan övningarna, hela flygskolan i ett rutnät), 2. Övningar (de fjorton övningarna), 3. Uppflygning (med sina fyra moment) och 4. Räddningsuppdrag (låst tills uppdragen finns). Korten ligger fyra i bredd och fyra rader i höjd på en glaspanel; fler rader rullas fram. Varje val är ett kort med en bild (`view/thumbs.js`): ritad himmel och fjäll med den platta helikoptern och förklarande band och pilar; stjärnor eller läge, och låsta kort under mörkt glas med ett hänglås; sidopanelen beskriver fliken och målet för kortet man pekar på, och visar vad ett drag startar. Juniorer har också Fri flygning där. Man väljer med piltangenterna och Enter, siffrorna 1–4 byter flik, ett tryck eller avstår (Esc). Efter en övning kommer man tillbaka till menyn, så att man kan fortsätta öva utan att skriva in sig igen. Godkända övningar sparas på namnet (`progress.js`). Man står på ergen och ska inte behöva röra skärmen: menyn föreslår nästa ej godkända övning (sedan fri flygning) och ett drag startar den direkt. Efter en övning går ett drag tillbaka till menyn. De första 3 sekunderna i menyn och på resultatet räknas inga drag, så att man hinner läsa. Att trycka eller använda tangenterna behövs bara för att välja något annat än förslaget.
-4. ✅ **Hjälplinjer på skärmen:** målhöjd som streckad linje, hovringsband som fylls på med en lysande ring på målhöjden runt helikoptern, släpphöjd och fångstzon i fritt fall, en pulserande ring på plattan när man ska landa, och verkstaden vid startplatsen. Rubriken uppe till vänster säger vilken övning det är ("Övning 3 – Hovring", i lektioner också momentet). Panelen till höger tar effektstapelns plats under övningen och visar uppgiften med ett kort råd och återkopplingen, vad som krävs för en, två och tre stjärnor i steget (`starGuide` i `exercise.js`, samma gränser som bedömningen) som rader med guldstjärnor, höjd, mål (sjunkfarten mot gränsen under landningen) och den relativa effekten, och effekten de senaste 30 sekunderna. `?demo=hover` (eller annat övnings-id) flyger en övning utan erg.
+3. ✅ **Fjällräddaren-menyn efter inmatningen** (`view/career.js`): rubrik med räddningshelikoptern, namn, grad och loggbok, och karriärens steg som flikar: 1. Flygskolan (lektionerna och sedan övningarna, hela flygskolan i ett rutnät), 2. Övningar (de tretton övningarna), 3. Uppflygning (med sina tre moment) och 4. Räddningsuppdrag (låst tills uppdragen finns). Korten ligger fyra i bredd och fyra rader i höjd på en glaspanel; fler rader rullas fram. Varje val är ett kort med en bild (`view/thumbs.js`): ritad himmel och fjäll med den platta helikoptern och förklarande band och pilar; stjärnor eller läge, och låsta kort under mörkt glas med ett hänglås; sidopanelen beskriver fliken och målet för kortet man pekar på, och visar vad ett drag startar. Juniorer har också Fri flygning där. Man väljer med piltangenterna och Enter, siffrorna 1–4 byter flik, ett tryck eller avstår (Esc). Efter en övning kommer man tillbaka till menyn, så att man kan fortsätta öva utan att skriva in sig igen. Godkända övningar sparas på namnet (`progress.js`). Man står på ergen och ska inte behöva röra skärmen: menyn föreslår nästa ej godkända övning (sedan fri flygning) och ett drag startar den direkt. Efter en övning går ett drag tillbaka till menyn. De första 3 sekunderna i menyn och på resultatet räknas inga drag, så att man hinner läsa. Att trycka eller använda tangenterna behövs bara för att välja något annat än förslaget.
+4. ✅ **Hjälplinjer på skärmen:** målhöjd som streckad linje, hovringsband som fylls på med en lysande ring på målhöjden runt helikoptern, släpphöjd och fångstzon i fritt fall, och verkstaden vid startplatsen. Rubriken uppe till vänster säger vilken övning det är ("Övning 3 – Hovring", i lektioner också momentet). Panelen till höger tar effektstapelns plats under övningen och visar uppgiften med ett kort råd och återkopplingen, vad som krävs för en, två och tre stjärnor i steget (`starGuide` i `exercise.js`, samma gränser som bedömningen) som rader med guldstjärnor, höjd, mål och den relativa effekten, och effekten de senaste 30 sekunderna. `?demo=hover` (eller annat övnings-id) flyger en övning utan erg.
 5. ✅ **Profiler och grader** som sparas på namnet, med loggbok och personbästa.
 6. ✅ **Uppflygningen**, lektionerna, övningarna 5–14 och den lätta räddningshelikoptern. `?demo=<id>` flyger en övning, lektion (`lesson-1`) eller uppflygningen (`exam`) med autopiloten.
 7. **Skarpa uppdrag** med larmskärm (Ja/Nej), vinsch och patient som last.

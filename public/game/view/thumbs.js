@@ -149,7 +149,7 @@ function text(ctx, str, x, y, size = 20, color = '#ffffff') {
   ctx.shadowBlur = 0;
 }
 
-const LESSON_MOTIF = { 1: 'bounce', 2: 'stairs', 3: 'freefall', 4: 'sandbag' };
+const LESSON_MOTIF = { 1: 'first-lift', 2: 'stairs', 3: 'freefall', 4: 'sandbag' };
 
 // Motiven håller sig mellan rubriken upptill (y < 50) och stjärnorna nedtill (y > 150).
 const MOTIFS = {
@@ -159,20 +159,6 @@ const MOTIFS = {
     text(ctx, '50 m', 262, 80, 18);
     arrow(ctx, 236, 150, 92, c.guide);
     heli(ctx, c, l, 140, 128, 0.5);
-  },
-  bounce(ctx, c, l) {
-    pad(ctx, 236);
-    ctx.strokeStyle = alpha('#ffffff', 0.85);
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([4, 5]);
-    for (const x0 of [20, 85, 150]) {
-      ctx.beginPath();
-      ctx.moveTo(x0, GROUND);
-      ctx.quadraticCurveTo(x0 + 30, 70, x0 + 60, GROUND);
-      ctx.stroke();
-    }
-    ctx.setLineDash([]);
-    heli(ctx, c, l, 236, 136, 0.48);
   },
   hover(ctx, c, l) {
     band(ctx, c, 66, 126);

@@ -194,7 +194,7 @@ Utseendet följer en mockup: mörka glaspaneler ovanpå scenen, rubriker och sif
 
 - **Höjdskala** till vänster från marken till en bit över det man siktar på, i fasta steg (2 000, 3 000, 5 000 m …; i skolan 250–1 500 m). Aktuell höjd står i en blå ruta till höger om skalan, vid en cyan markör, som en mekanisk räknare där siffrorna rullar; över 15 m/s byts de direkt, eftersom de ändå inte hinner rulla klart. Höjden hittills lyser cyan längs skalan och tonar ut mot marken; siffrorna bakom rutan döljs. Skalan visar också nästa fjälltopp (en liten bergssiluett), dagens rekord och maxhöjden i passet som små markeringar. En smal, mjuk skugga utan färgton längs vänsterkanten gör att skalan syns mot ljus himmel och moln, och linjerna för rekord och maxhöjd tonar in först till höger om skalan. Kameran följer helikoptern och visar marken när höjden är låg.
 - **Effekt (relativ)** uppe till höger (det centrala elementet): `P / P_req(h) − 1` i procent, där `P` är motoreffekten, alltså senaste dragets effekt. Den ändras vid varje drag, så att man direkt ser om draget var för lätt eller för hårt. ±0 % betyder att draget håller höjden när rotorn och farten har ställt in sig. På marken räknas det mot det som krävs för att lätta med markeffekten, och under nedräkningen visas `P / P0 − 1`. Stapeln har ett vitt streck för att hålla höjden en tredjedel in; grönt växer åt höger upp till +200 % och rött åt vänster ned till −100 %, tätare nära strecket. Från +100 % lyser stapeln. Bredvid står maxhöjden i passet och dagens rekord, eller "Din effekt" och "Krävd effekt här" i watt när råa watt är påslaget. Under övningarna tar övningens panel stapelns plats, och samma procent står där som raden Effekt.
-- **Variometer** nere till höger: en rund mätare för stig- och sjunkhastighet med noll klockan nio och stigning uppåt, tätare skala nära noll (0, 10, 20, 50 m/s). I övningarna visar panelen effekten och grafen i stället, och sjunkfarten under landningen.
+- **Variometer** nere till höger: en rund mätare för stig- och sjunkhastighet med noll klockan nio och stigning uppåt, tätare skala nära noll (0, 10, 20, 50 m/s). I övningarna visar panelen effekten och grafen i stället.
 - Tid sedan start nere till vänster, som 02:14.
 - Rotorns animation följer fysikens rotorvarv under flygningen. Före lyftet följer den ergen (kraftkurvan, eller `P / P0` utan kraftdata), så att deltagaren ser respons redan innan helikoptern lättar.
 - Horisontella linjer för dagens rekord och maxhöjden i passet: mjuka, streckade höjdband som tonar in efter skalan och ut mot högerkanten, med etiketten ovanför.
@@ -218,7 +218,7 @@ Utseendet följer en mockup: mörka glaspaneler ovanpå scenen, rubriker och sif
 Varje flygning spelas in (`flightlog.js`), så att man i efterhand kan se vilka moment som är svåra och varför. Loggen är text som går att klistra in i en chatt för analys.
 
 - **Huvud:** övning, helikopter med databladet (`liftWkg`, `massKg`, `rotorR`, `hubH`, `G`, `rotorTauS`, `ceiling`), tidssteget, motorn, resultat och de slumpvärden övningen drog (när motorn stannar).
-- **Sammanfattning** per moment och steg: tid och utfall, antal drag, snitteffekt och hur mycket effekten ändras från drag till drag, höjder, vändningar (farten byter riktning) och sättningar. I ett landningssteg räknas dragen under 25 m: hur många som leder till en mjuk sjunk, hur många som får helikoptern att stiga och hur många som sjunker för fort. Kraftkurvan sammanfattas med toppkraft och hur lång tid det tar från att kraften börjar tills effekten når motorn.
+- **Sammanfattning** per moment och steg: tid och utfall, antal drag, snitteffekt och hur mycket effekten ändras från drag till drag, höjder, vändningar (farten byter riktning) och sättningar. Kraftkurvan sammanfattas med toppkraft och hur lång tid det tar från att kraften börjar tills effekten når motorn.
 - **Händelser:** steg, instruktörens besked, lyft, sättningar med fart, motorstopp, övertagande, paus och slut.
 - **Drag:** flygtiden då motorn fick draget, effekten, höjd och fart, effekten mot det som krävs (`P / P_req` i %, instrumentet visar samma minus 100), stigfarten draget leder till, om draget drev motorn (ok, dubblett, paus eller motorstopp) och kraftkurvan i N med tiden från första sampel (USB och demo).
 - **Spår:** höjd, fart, lyftkraft mot tyngd och motoreffekt var 0,5 s, och var 0,1 s under 25 m och när farten ändras fort (fall och hämtningar).
@@ -233,7 +233,7 @@ Varje flygning spelas in (`flightlog.js`), så att man i efterhand kan se vilka 
 **Fysik** (`test/physics.test.js`)
 - Standardatmosfären: tätheten på Kebnekaise, Mont Blanc, Everest och 15 km, och omvänt höjden från tätheten.
 - Hovringen kräver `σ^−1,5` högt över marken, och hovring på höjden h står still på `P_req(h)` i båda helikoptrarna, även nära marken.
-- Markeffekten: på marken räcker 82 % och 79 % av `P0`. Den är en fjäder: under hovringseffekten hittar helikoptern en höjd nära marken. Mjuk landning kräver rätt effekt.
+- Markeffekten: på marken räcker 82 % och 79 % av `P0`. Den är en fjäder: under hovringseffekten hittar helikoptern en höjd nära marken.
 - Stadig stigning ger `G * σ * (P − P_req) / P0`, jämviktshöjden är där hovringen kräver effekten, och fysiken ligger inom 1 % av den stadiga stigningen från 3 minuter.
 - Rotorns tröghet: varvet följer motorn, och räddningshelikoptern är trögare. Utan motor faller helikoptern med 9,81 m/s² tills autorotationen bromsar fallet.
 - Last i kg mot helikopterns vikt. Taket stoppar stigningen.
@@ -340,6 +340,6 @@ Inställningspanelen visar testpersonerna i båda helikoptrarna, med taket i sko
 
 ## 13. Öppna punkter
 
-- Databladen är uppskattningar från riktiga helikoptrar. Rotorns tröghet och landningen ska provas på riktig erg (`physics-plan.md` §7).
+- Databladen är uppskattningar från riktiga helikoptrar. Rotorns tröghet ska provas på riktig erg (`physics-plan.md` §7).
 - Topplistan blandar skol- och räddningshelikoptern inom klassen.
 - Om vågen ska kopplas direkt till spelet.

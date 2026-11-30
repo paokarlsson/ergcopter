@@ -21,9 +21,9 @@ export const LESSONS = [
     id: 'lesson-1',
     number: 1,
     name: 'Lektion 1: Första lektionen',
-    goal: 'Lyfta, studsa och hovra',
-    intro: 'Välkommen till flygskolan! I dag lär vi oss att lyfta, sätta ner och hovra.',
-    moments: ['first-lift', 'bounce', 'hover'],
+    goal: 'Lyfta och hovra',
+    intro: 'Välkommen till flygskolan! I dag lär vi oss att lyfta och hovra.',
+    moments: ['first-lift', 'hover'],
     teaser: 'Nästa lektion: trappan, följ instruktören och höjdflygning upp till 1 000 m.',
   },
   {
@@ -63,8 +63,8 @@ export const EXAM = {
   id: 'exam',
   kind: 'exam',
   name: 'Uppflygning',
-  goal: 'Fyra moment i ett pass. Alla ska vara godkända för att bli junior fjällräddare',
-  intro: 'Jag är din examinator. Fyra moment, inga omtag. Lycka till!',
+  goal: 'Tre moment i ett pass. Alla ska vara godkända för att bli junior fjällräddare',
+  intro: 'Jag är din examinator. Tre moment, inga omtag. Lycka till!',
   moments: [
     {
       id: 'exam-hover',
@@ -89,13 +89,6 @@ export const EXAM = {
       goal: 'Hovra kring 450 m tills motorn stannar. Hämta upp före 230 m när den startar igen',
       maxS: 240,
       steps: [{ type: 'engineout', at: 450, tol: 50, cutAfter: [3, 10], drop: 100, floor: 230 }],
-    },
-    {
-      id: 'exam-landing',
-      name: 'Landning',
-      goal: 'Landa vid verkstan, högst 1,5 m/s',
-      maxS: 180,
-      steps: [{ type: 'land', maxSpeed: 1.5 }],
     },
   ],
   teaser: `Första larmet: ${FIRST_ALARM}. Snart.`,

@@ -28,7 +28,7 @@ const STEPS = [
     id: 'exam',
     label: 'Uppflygning',
     title: 'Uppflygning',
-    text: 'Fyra moment i ett pass med examinatorn, utan omtag. Klarar du alla blir du junior fjällräddare och får räddningshelikoptern.',
+    text: 'Tre moment i ett pass med examinatorn, utan omtag. Klarar du alla blir du junior fjällräddare och får räddningshelikoptern.',
   },
   {
     id: 'missions',

@@ -51,14 +51,11 @@ test('sättningen registreras med farten', () => {
   assert.ok(f.touchdown.t <= f.t && f.touchdown.t > f.t - school.dt);
 });
 
-test('hård landning underkänner övningen', () => {
-  const pilot = autopilot();
-  const run = runExercise(school, 80, getExercise('first-lift'), (s) =>
-    s.step.type === 'land' ? s.flight.P0 * 0.2 : pilot(s)
-  );
-  assert.equal(run.status, 'failed');
-  assert.match(run.failReason, /Hård landning/);
-  assert.ok(run.results.length === 1);
+test('ingen övning, lektion eller uppflygning kräver en landning', () => {
+  const steps = [...EXERCISES, ...EXAM.moments].flatMap((x) => x.steps);
+  assert.ok(steps.every((s) => s.type !== 'land'));
+  assert.equal(EXAM.moments.length, 3);
+  assert.equal(EXERCISES.some((e) => e.id === 'bounce'), false);
 });
 
 test('hovringen räknas i sträck: att lämna bandet nollställer tiden', () => {
@@ -243,11 +240,9 @@ test('ringbanan: missar man ringarna blir det underkänt', () => {
 
 test('lektion: momenten flygs i följd och ett misslyckat moment stoppar inte lektionen', () => {
   const pilot = autopilot();
-  const run = runExercise(school, 80, LESSONS[0], (s) =>
-    s.step.type === 'land' && s.run.moment.id === 'first-lift' ? s.flight.P0 * 0.2 : pilot(s)
-  );
+  const run = runExercise(school, 80, LESSONS[0], (s) => (s.run.moment.id === 'first-lift' ? null : pilot(s)));
   assert.equal(run.status, 'passed', 'lektionen är genomförd');
-  assert.deepEqual(run.moments.map((x) => [x.id, x.status]), [['first-lift', 'failed'], ['bounce', 'passed'], ['hover', 'passed']]);
+  assert.deepEqual(run.moments.map((x) => [x.id, x.status]), [['first-lift', 'failed'], ['hover', 'passed']]);
   assert.equal(run.moments[0].stars, 0);
 });
 
@@ -294,11 +289,10 @@ test('flera steg kan klaras i samma tidssteg', () => {
 
 test('hjälplinjer per steg', async () => {
   const { stepGuides } = await import('../public/game/core/exercise.js');
-  assert.deepEqual(stepGuides(null), { lines: [], landingPad: false, blind: false });
+  assert.deepEqual(stepGuides(null), { lines: [], blind: false });
   assert.equal(stepGuides({ type: 'climb', to: 50 }).lines[0].h, 50);
   const hover = stepGuides({ type: 'hover', at: 300, tol: 25, holdS: 30, held: 15 }).lines[0];
   assert.deepEqual([hover.lo, hover.hi, hover.progress, hover.ring], [275, 325, 0.5, true]);
-  assert.equal(stepGuides({ type: 'land', maxSpeed: 2 }).landingPad, true);
   const armed = stepGuides({ type: 'freefall', from: 1000, gate: 650, floor: 450, phase: 'armed' }).lines;
   assert.deepEqual(armed.map((l) => l.kind), ['line', 'band']);
   const falling = stepGuides({ type: 'freefall', from: 1000, gate: 650, floor: 450, phase: 'falling' }).lines;
@@ -315,7 +309,6 @@ test('stjärnkraven per steg: samma gränser som bedömningen', () => {
   const hover = starGuide({ type: 'hover', at: 300, tol: 25, holdS: 30 });
   assert.deepEqual(hover.map((l) => l.stars), [3, 2, 1]);
   assert.deepEqual(hover.map((l) => l.text), ['i snitt inom 7,5 m från målet', 'i snitt inom 13,8 m', 'inom ±25 m']);
-  assert.equal(starGuide({ type: 'land', maxSpeed: 2 })[0].text, 'sätt ner under 0,6 m/s');
   assert.equal(starGuide({ type: 'freefall', from: 1000, gate: 650, floor: 450 })[0].text, 'vänd inom 70 m under gränsen');
   assert.equal(starGuide({ type: 'climb', to: 50 }), null);
   assert.equal(starGuide({ type: 'hover', at: 150, tol: 25, holdS: 3, unscored: true }), null);

@@ -183,7 +183,6 @@ export class FlightLog {
         t0: this.segments.length ? f.t : 0,
         text,
         type: run.step.type,
-        maxSpeed: run.step.maxSpeed,
       });
       this.event(f.t, `${where.filter(Boolean).join(' · ')}: ${text}`);
     } else if (shape !== this.instructionShape) {
@@ -325,18 +324,6 @@ export class FlightLog {
     }
     const tds = this.touchdowns.filter((td) => td.t > t0 + 1e-9 && td.t <= t1 + 1e-9);
     if (tds.length) parts.push(`${tds.length === 1 ? 'sättning' : 'sättningar'} ${tds.map((td) => ms(td.speed)).join(', ')}`);
-    if (seg?.type === 'land') {
-      // Nära marken: hur många drag som hade gett en mjuk sättning om de fått stå kvar.
-      const low = strokes.filter((s) => s.h < LOW_M);
-      const soft = low.filter((s) => s.vs < 0 && s.vs >= -seg.maxSpeed - 1e-9).length;
-      const up = low.filter((s) => s.vs >= 0).length;
-      if (low.length) {
-        parts.push(
-          `under ${LOW_M} m: ${soft} av ${low.length} drag mot mjuk sjunk (0–${dec(seg.maxSpeed)} m/s), ` +
-            `${up} stiger, ${low.length - soft - up} sjunker för fort`
-        );
-      }
-    }
     return parts.join(' · ');
   }
 

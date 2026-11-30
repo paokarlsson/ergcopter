@@ -6,11 +6,8 @@ import { pathHeight } from './exercise.js';
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 const CLIMB_SPEED = 6; // m/s: stigfarten piloten siktar på
 
-/**
- * @param {{ landSpeed?: number }} [opts]
- *   landSpeed:  sjunkhastighet (m/s) piloten siktar på vid sättningen
- */
-export function autopilot({ landSpeed = 0.8 } = {}) {
+/** Piloten: ger effekten för nästa drag utifrån steget. */
+export function autopilot() {
   return ({ flight: f, step }) => {
     const req = (h) => f.requiredPower(h);
     // Håll en höjd: behovet där plus en rättelse mot målet (max ±share · P0).
@@ -26,8 +23,6 @@ export function autopilot({ landSpeed = 0.8 } = {}) {
       case 'hover':
       case 'winch':
         return hold(step.at, 0.3, step.tol * 4);
-      case 'land':
-        return f.powerForSpeed(-clamp(f.h / 15, landSpeed, 6));
       case 'freefall':
         if (step.phase === 'takeover') return hold(f.h);
         if (step.phase === 'armed') return f.h < step.from ? f.powerForSpeed(clamp((step.from + 30 - f.h) / 5, 2, CLIMB_SPEED)) : null;

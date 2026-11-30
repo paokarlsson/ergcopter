@@ -666,7 +666,6 @@ function frame() {
     heliY: stage.heliY,
     dusk: stage.dusk,
     guides: guides.lines,
-    landingPad: guides.landingPad,
     blind: guides.blind,
     workshop: school,
     // Aspiranten ser räddningshelikoptern som väntar vid verkstan.
@@ -794,7 +793,6 @@ function drillInfo(run, f, h, vy, lift) {
     vy,
     goal: stepGoal(step),
     lift,
-    sink: step.type === 'land' ? { speed: -f.v, max: step.maxSpeed } : null,
   };
 }
 
@@ -804,7 +802,6 @@ const STEP_LEADS = {
   above: 'Ligg strax ovanför linjen. Hamnar du under står klockan bara still.',
   hover: 'Stabil höjd och jämna drag ger fler stjärnor.',
   winch: 'Häng kvar i bandet medan vinschen arbetar.',
-  land: 'Dra lugnt, strax under hovringen. Nära marken bär luften under rotorn mer och tar emot – sluta bara inte dra helt.',
   freefall: 'Låt den falla fritt och fånga upp den i zonen.',
   engineout: 'Motorn kan stanna när som helst. Var beredd att fånga upp.',
   follow: 'Ligg i nivå med instruktörens helikopter.',
@@ -826,8 +823,6 @@ function stepGoal(step) {
       return `${fmtM(step.floor)}–${m(step.gate)}`;
     case 'engineout':
       return step.phase === 'hover' ? `${m(step.at)} ±${step.tol}` : `över ${m(step.floor)}`;
-    case 'land':
-      return 'Plattan';
     default:
       return null;
   }

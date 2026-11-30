@@ -173,7 +173,7 @@ test('nextExercise: första ej godkända övningen, annars null', async () => {
   const { nextExercise } = await import('../public/game/core/progress.js');
   const { EXERCISES } = await import('../public/game/core/exercise.js');
   assert.equal(nextExercise(EXERCISES, new Set()).id, 'first-lift');
-  assert.equal(nextExercise(EXERCISES, new Set(['first-lift', 'altitude'])).id, 'bounce');
+  assert.equal(nextExercise(EXERCISES, new Set(['first-lift', 'altitude'])).id, 'hover');
   assert.equal(nextExercise(EXERCISES, new Set(EXERCISES.map((e) => e.id))), null);
 });
 
@@ -242,7 +242,7 @@ test('karriären: en ny lektion per dag och ett försök på uppflygningen per d
   p.record('Kim', flown('lesson', 'lesson-1', [['first-lift', 3]]), MON);
   c = careerState(p.profile('Kim'), today);
   assert.deepEqual(c.lessons.map((l) => l.state), ['done', 'tomorrow', 'later', 'later']);
-  assert.equal(c.suggestion.id, 'bounce', 'i väntan på nästa lektion: en övning som inte är godkänd');
+  assert.equal(c.suggestion.id, 'hover', 'i väntan på nästa lektion: en övning som inte är godkänd');
   assert.equal(careerState(p.profile('Kim'), today, { lessonPerDay: false }).lessons[1].state, 'next');
   assert.equal(careerState(p.profile('Kim'), '2026-09-29').suggestion, LESSONS[1]);
 

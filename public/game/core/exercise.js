@@ -8,7 +8,6 @@
 //                                                     under linjen står klockan still
 //   { type: 'hover', at, tol, holdS, total?, blind? } håll dig inom at ± tol i holdS sekunder,
 //                                                     i sträck eller sammanlagt (total)
-//   { type: 'land', maxSpeed }                        sätt ner med högst maxSpeed m/s
 //   { type: 'freefall', from, gate, floor, reps? }    sluta dra ovanför `from`, hämta upp först
 //                                                     under `gate` men före `floor`, reps gånger
 //   { type: 'winch', at, tol, holdS, load }           hovra medan vinschen går; sedan väger
@@ -38,22 +37,9 @@ export const EXERCISES = [
   {
     id: 'first-lift',
     name: 'Första lyftet',
-    goal: 'Lyft till 50 m och landa igen',
+    goal: 'Lyft och håll dig ovanför 50 m i 10 s',
     maxS: 180,
-    steps: [
-      { type: 'climb', to: 50 },
-      { type: 'land', maxSpeed: 3 },
-    ],
-  },
-  {
-    id: 'bounce',
-    name: 'Studsa',
-    goal: 'Lyft till 30 m och sätt ner mjukt – tre gånger',
-    maxS: 300,
-    steps: [1, 2, 3].flatMap(() => [
-      { type: 'climb', to: 30 },
-      { type: 'land', maxSpeed: 2 },
-    ]),
+    steps: [{ type: 'above', floor: 50, holdS: 10, margin: 50 }],
   },
   {
     id: 'hover',
@@ -72,12 +58,9 @@ export const EXERCISES = [
   {
     id: 'altitude',
     name: 'Höjdflygning',
-    goal: 'Stig till 1 000 m och landa mjukt vid verkstan',
+    goal: 'Stig över 1 000 m och håll dig där i 15 s',
     maxS: 480,
-    steps: [
-      { type: 'climb', to: 1000 },
-      { type: 'land', maxSpeed: 2 },
-    ],
+    steps: [{ type: 'above', floor: 1000, holdS: 15 }],
   },
   {
     id: 'freefall',
@@ -112,11 +95,11 @@ export const EXERCISES = [
   {
     id: 'sandbag',
     name: 'Sandsäcken',
-    goal: 'Hovra kring 150 m medan vinschen hämtar sandsäcken, landa sedan mjukt med lasten',
+    goal: 'Hovra kring 150 m medan vinschen hämtar sandsäcken, håll dig sedan ovanför 120 m med lasten',
     maxS: 360,
     steps: [
       { type: 'winch', at: 150, tol: 40, holdS: 15, load: 25 }, // sandsäck på 25 kg
-      { type: 'land', maxSpeed: 2 },
+      { type: 'above', floor: 120, holdS: 15 },
     ],
   },
   {
@@ -185,17 +168,15 @@ export function getExercise(id) {
 
 const m = (h) => `${Math.round(h).toLocaleString('sv-SE')} m`;
 const dec = (x) => x.toFixed(1).replace('.', ',');
-const ms = (v) => `${dec(v)} m/s`;
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 
-/** Stjärnor 1–3 från en kvalitet där lägre är bättre (t.ex. landningsfart / gräns). */
+/** Stjärnor 1–3 från en kvalitet där lägre är bättre (t.ex. avvikelse / bandets bredd). */
 const starsLow = (x, three, two) => (x <= three + EPS ? 3 : x <= two + EPS ? 2 : 1);
 
 // Gränserna för tre och två stjärnor; en stjärna är godkänt. Samma värden i bedömningen och i starGuide.
 const STARS = {
   hover: [0.3, 0.55], // medelavvikelse som andel av bandet (även vinschen)
   above: [0.4, 0.7], // medelhöjd över linjen som andel av utrymmet (ABOVE_MARGIN)
-  land: [0.3, 0.6], // sättningsfart som andel av gränsen
   catch: [0.35, 0.65], // djup under hämtgränsen som andel av utrymmet ned till golvet
   follow: [0.9, 0.75], // andel av tiden i nivå med instruktören (högre är bättre)
 };
@@ -262,18 +243,6 @@ const STEPS = {
       return 'done';
     },
     text: (s) => `Håll dig ovanför ${m(s.floor)}: ${Math.floor(s.held)} av ${s.holdS} s`,
-  },
-
-  land: {
-    init: (f) => ({ since: f.t }),
-    update(s, f) {
-      const td = f.touchdown;
-      if (!td || td.t <= s.since) return;
-      if (td.speed > s.maxSpeed + EPS) return { fail: `Hård landning: ${ms(td.speed)} (högst ${ms(s.maxSpeed)})` };
-      s.result = { speed: td.speed, stars: starsLow(td.speed / s.maxSpeed, ...STARS.land), score: -td.speed / s.maxSpeed };
-      return 'done';
-    },
-    text: (s) => `Landa mjukt, högst ${ms(s.maxSpeed)}`,
   },
 
   freefall: {
@@ -630,12 +599,12 @@ export class ExerciseRun {
  *   { kind: 'band', lo, hi, label, progress?, ring? }  zon att hålla sig i eller hämta upp i; ring = hovra i ringen
  *   { kind: 'buddy', h, lo, hi }                       instruktörens helikopter med bandet runt
  *   { kind: 'ring', h, tol, inS, hit? }                ring som når helikoptern om inS sekunder
- * plus `landingPad` när man ska landa och `blind` i moln (inga linjer syns).
+ * plus `blind` i moln (inga linjer syns).
  * @param {object|null} step
  * @param {number} [t]  flygningens tid, för steg som rör sig
  */
 export function stepGuides(step, t = 0) {
-  const none = { lines: [], landingPad: false, blind: false };
+  const none = { lines: [], blind: false };
   if (!step) return none;
   if (step.blind) return { ...none, blind: true };
   const fmt = (h) => Math.round(h).toLocaleString('sv-SE');
@@ -664,8 +633,6 @@ export function stepGuides(step, t = 0) {
         ],
       };
     }
-    case 'land':
-      return { ...none, landingPad: true };
     case 'freefall': {
       const zone = { kind: 'band', lo: step.floor, hi: step.gate, label: `Hämta upp här – under ${fmt(step.gate)} m` };
       const release = { kind: 'line', h: step.from, label: `Sluta dra över ${fmt(step.from)} m` };
@@ -691,14 +658,12 @@ export function stepGuides(step, t = 0) {
   return none;
 }
 
-/** Kort sammanfattning av de avklarade stegen, t.ex. "landade i 0,8 m/s". */
+/** Kort sammanfattning av de avklarade stegen, t.ex. "10 av 10 ringar". */
 export function describeResults(results) {
   return results
     .filter((r) => !r.unscored)
     .map((r) => {
       switch (r.type) {
-        case 'land':
-          return `landade i ${ms(r.speed)}`;
         case 'freefall':
         case 'engineout':
           return `hämtad på ${dec(r.catchS)} s, ${m(r.depth)} under gränsen${r.attempts > (r.reps ?? 1) ? ` (${r.attempts} försök)` : ''}`;
@@ -744,10 +709,6 @@ export function starGuide(step) {
       const room = step.margin ?? ABOVE_MARGIN;
       const [three, two] = STARS.above;
       return lines(`i snitt högst ${m(three * room)} över linjen`, `högst ${m(two * room)} över`, `ovanför ${m(step.floor)}`);
-    }
-    case 'land': {
-      const [three, two] = STARS.land;
-      return lines(`sätt ner under ${ms(three * step.maxSpeed)}`, `under ${ms(two * step.maxSpeed)}`, `under ${ms(step.maxSpeed)}`);
     }
     case 'freefall':
     case 'engineout': {

@@ -115,14 +115,13 @@ Det bästa passet blir ungefär hela passet: 8 min @ 270 W ger 6 939 m i räddni
 
 - **Topplistan börjar om** (`skierg.leaderboard.v2`). Höjderna i v1 flögs med en annan modell och ligger kvar orörda.
 - **Inställningspanelen** har inga fysikrattar längre. Den visar förväntat utfall i båda helikoptrarna.
-- **Landningen är svårare.** Med jämn effekt sätter skolhelikoptern ner under 1,5 m/s mellan ungefär 77 och 83 % av `P0`, och räddningshelikoptern bara kring 83–85 %. Över det svävar den på markeffekten, och under det blir sättningen hård. Med luftkudden räckte allt mellan 30 och 90 %. Autopiloten klarar alla övningar, men den träffar effekten exakt.
+- **Landningen är struken.** Med jämn effekt sätter skolhelikoptern ner under 1,5 m/s bara mellan ungefär 77 och 83 % av `P0`, och räddningshelikoptern kring 83–85 %. Med luftkudden räckte allt mellan 30 och 90 %. Det blev för smalt, så övningar, uppflygningen och uppdrag har ingen landning längre (plan.md §3.1).
 - **Lasten märks knappt.** Sandsäcken på 25 kg kräver 6 % mer i skolhelikoptern, och en patient på 100 kg 2,4 % mer i räddningshelikoptern. Det är så i verkligheten också: höjd, vind och väder stoppar en räddningshelikopter, inte patientens vikt.
 - **Flygloggen** har helikopterns datablad i huvudet, och uppspelningen använder loggens värden. `--set` i `tools/flightlog.js` och `tools/simulate.js` provar andra värden.
 
 ## 7. Öppna frågor
 
 - **Riktig erg:** Känns rotorns tröghet (1 och 2 s) och tyngdkraften rätt i armarna? Det är det första att prova.
-- **Landningen:** Går 77–83 % att träffa med ergen, och går räddningshelikopterns smala fönster alls? Markeffekten har ingen dämpning i modellen utöver rotorn. Om det inte går ändras övningen, inte fysiken.
 - **Databladen** är uppskattningar. Rotorns tröghet bör kontrolleras mot riktiga siffror.
 - **Namnet:** värdena för räddningshelikoptern (6 400 kg) hör till en medeltung tvåmotorig helikopter, men den heter "Lätt räddningshelikopter" i karriären (plan.md §2). En riktig lätt räddningshelikopter (cirka 2 900 kg, rotor 10,2 m) ger nästan samma `G`, men patienten väger mer mot den. Den tunga helikoptern i plan.md §2 kan få dagens värden.
 - **Topplistan** blandar helikoptrar inom klassen. En vuxen som når Kebnekaise i skolhelikoptern har 2 097 m kvar på listan, även om räddningshelikoptern sedan ger lägre höjder.

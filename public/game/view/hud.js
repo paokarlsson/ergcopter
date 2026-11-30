@@ -57,10 +57,7 @@ export class Hud {
       dsH: $('ds-h'),
       dsGoal: $('ds-goal'),
       dsGoalRow: $('ds-goal-row'),
-      dsVy: $('ds-vy'),
-      dsVyRow: $('ds-vy-row'),
       dsFx: $('ds-fx'),
-      dsVyLabel: $('ds-vy-label'),
       graph: $('effect-graph'),
     };
     this.altShape = null; // höjdmätarens teckenmönster, byggs om när antalet siffror ändras
@@ -156,7 +153,6 @@ export class Hud {
    * @param {number} d.h, d.vy
    * @param {number} d.lift         motoreffekten mot det som krävs (andel), visas i stället för effektstapeln
    * @param {string|null} d.goal
-   * @param {{speed:number,max:number}|null} d.sink  under landningen
    */
   updateDrill(d) {
     const e = this.el;
@@ -186,23 +182,12 @@ export class Hud {
       );
     }
     setText(e.dsH, `${fmtM(d.h)} m`);
-    // Tre rader som mest: Höjd, Mål (eller sjunkfarten under landningen) och Effekt
-    e.dsGoalRow.hidden = !d.goal || !!d.sink;
+    // Tre rader som mest: Höjd, Mål och Effekt
+    e.dsGoalRow.hidden = !d.goal;
     if (d.goal) setText(e.dsGoal, d.goal);
-    e.dsVyRow.hidden = !d.sink;
     const pct = Math.round((d.lift - 1) * 100);
     setText(e.dsFx, `${pct > 0 ? '+' : pct < 0 ? '−' : '±'}${Math.abs(pct)} %`);
     e.dsFx.dataset.ok = String(pct >= 0);
-    if (d.sink) {
-      setText(e.dsVyLabel, `Sjunker (högst ${dec(d.sink.max)})`);
-      setText(e.dsVy, `${dec(Math.max(0, d.sink.speed))} m/s`);
-      e.dsVy.dataset.ok = String(d.sink.speed <= d.sink.max);
-    } else {
-      const vy = Math.abs(d.vy) < 0.05 ? 0 : d.vy;
-      setText(e.dsVyLabel, 'Stigning');
-      setText(e.dsVy, `${vy > 0 ? '↑ ' : vy < 0 ? '↓ ' : ''}${dec(Math.abs(vy))} m/s`);
-      delete e.dsVy.dataset.ok;
-    }
     this.#drawGraph();
   }
 
