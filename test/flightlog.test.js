@@ -6,14 +6,15 @@ import { findProgram } from '../public/game/core/lessons.js';
 import { autopilot } from '../public/game/core/autopilot.js';
 import { flyGame, replayLog } from '../public/game/core/sim.js';
 import { FlightLogStore, MAX_LOGS, parseLog, reversals, logTimeline, traceAt } from '../public/game/core/flightlog.js';
+import { ENGINE } from './fixtures.js';
 
-/** Ett spel i READY för en spelare på 80 kg (P0 = 60 W), med programmet `id` eller fri flygning. */
+/** Ett spel i READY för en spelare på 80 kg (P0 = 60 W), med programmet `id` (eller ett program) eller fri flygning. */
 function ready(id = null, cfg = {}, rand = () => 0.5) {
   const game = new Game({ ...DEFAULT_CONFIG, ...cfg }, { rand });
   game.tick(0);
   game.openSetup();
   assert.equal(game.submitSetup({ name: 'Kim', mass: 80, klass: 'Vuxen' }), null);
-  game.choose(id ? findProgram(id) : null);
+  game.choose(typeof id === 'string' ? findProgram(id) : id);
   return game;
 }
 
@@ -93,7 +94,7 @@ test('drag som inte driver motorn märks: dubblett, paus och motorstopp', () => 
   assert.ok(game.log.events.some((e) => e.text.startsWith('paus')));
   assert.ok(game.log.events.some((e) => e.text === 'fortsätter'));
 
-  const engine = flyGame(ready('engine'), pilot());
+  const engine = flyGame(ready(ENGINE), pilot());
   assert.ok(engine.log.strokes.some((s) => s.note === 'motorstopp'));
   assert.ok(engine.log.events.some((e) => e.text === 'motorstopp'));
   assert.deepEqual(engine.log.rands, [0.5]); // när motorn stannade, för uppspelningen
@@ -143,7 +144,7 @@ test('texten går att läsa tillbaka, även med annan text runt omkring', () => 
 });
 
 test('uppspelningen flyger samma pass som loggen', () => {
-  for (const id of ['first-lift', 'engine', null]) {
+  for (const id of ['first-lift', 'freefall', null]) {
     const game = flyGame(ready(id, {}, () => 0.37), pilot());
     const log = parseLog(game.log.toText());
     const again = replayLog(log);

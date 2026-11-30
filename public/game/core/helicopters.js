@@ -10,6 +10,7 @@
 //              Stigfarten när effekten ligger en hel P0 över det som krävs.
 //   rotorTauS  rotorbladens tröghet: tidskonstanten för varvet vid hovring vid havsnivån (s)
 //   ceiling    taket (m, 0 = inget)
+//   winchKg    vad vinschen hämtar i uppdragen (kg), och cargo vad det kallas
 
 import { CHILD_CLASS } from './config.js';
 
@@ -29,8 +30,9 @@ export const HELICOPTERS = [
     rotorTauS: 1,
     // På Kebnekaise kräver skolhelikoptern lika mycket som räddningshelikoptern vid havsnivån.
     ceiling: KEBNEKAISE_M,
-    winch: false, // ingen vinsch och ingen plats för patient
-    seats: 0,
+    // Vinschen hämtar en packning på 25 kg: skolhelikoptern har ingen plats för en patient.
+    winchKg: 25,
+    cargo: 'packningen',
     livery: { body: '#f4f5f7', accent: '#c92f28', trim: '#ffffff', label: 'SKOLA', scheme: 'lower' },
   },
   {
@@ -45,8 +47,9 @@ export const HELICOPTERS = [
     G: 17.5,
     rotorTauS: 2,
     ceiling: 0,
-    winch: true,
-    seats: 1,
+    // Vinschen hämtar patienten med bår, cirka 100 kg (physics-plan.md §6).
+    winchKg: 100,
+    cargo: 'patienten',
     livery: { body: '#f4f5f7', accent: '#d3302a', trim: '#ffffff', label: '112' },
   },
 ];
@@ -71,6 +74,16 @@ export function helicopterConfig(cfg, heli) {
 /** P0 i watt: effekten som håller helikoptern svävande vid havsnivån för en kroppsvikt. */
 export function liftPower(heli, bodyMass) {
   return heli.liftWkg * bodyMass;
+}
+
+/**
+ * Helikoptern i räddningsuppdragen (missions-plan.md §4): räddningshelikoptern för den som har
+ * den, och skolhelikoptern utan tak för barn. Övriga får inga uppdrag än (null).
+ * @param {{ klass: string, rescue: boolean }} player
+ */
+export function missionHelicopter({ klass, rescue }) {
+  if (rescue) return getHelicopter('rescue');
+  return klass === CHILD_CLASS ? { ...getHelicopter('school'), ceiling: 0 } : null;
 }
 
 /**

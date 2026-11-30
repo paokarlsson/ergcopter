@@ -19,6 +19,8 @@ export function autopilot() {
         // Stig i jämn fart och sakta in mot målet: hovringseffekten ändras lite med höjden.
         return f.powerForSpeed(clamp((step.to + 30 - f.h) / 5, 2, CLIMB_SPEED));
       case 'above':
+        // Under linjen: stig i jämn fart dit. Ovanför: ligg strax över.
+        if (f.h < step.floor) return f.powerForSpeed(clamp((step.floor + 40 - f.h) / 5, 2, 2 * CLIMB_SPEED));
         return hold(step.floor + 25, 0.3, 100);
       case 'hover':
       case 'winch':

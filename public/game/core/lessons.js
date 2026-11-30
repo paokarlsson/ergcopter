@@ -4,9 +4,6 @@
 
 import { EXERCISES } from './exercise.js';
 
-/** Det första skarpa uppdraget, som väntar efter uppflygningen (plan.md §5). */
-export const FIRST_ALARM = 'skadad skidåkare vid Suljätten, 845 m';
-
 export const GRADES = {
   aspirant: 'Aspirant',
   junior: 'Junior fjällräddare',
@@ -20,37 +17,28 @@ export const LESSONS = [
   {
     id: 'lesson-1',
     number: 1,
-    name: 'Lektion 1: Första lektionen',
-    goal: 'Lyfta och hovra',
-    intro: 'Välkommen till flygskolan! I dag lär vi oss att lyfta och hovra.',
-    moments: ['first-lift', 'hover'],
-    teaser: 'Nästa lektion: trappan, följ instruktören och höjdflygning upp till 1 000 m.',
+    name: 'Lektion 1: Lyft och pass',
+    goal: 'Lyfta, hovra och ta sig över trappstegen',
+    intro: 'Välkommen till flygskolan! I dag lär vi oss att lyfta, hovra och ta oss över ett pass i taget.',
+    moments: ['first-lift', 'hover', 'stairs'],
+    teaser: 'Nästa lektion: fall och fånga. Då släpper du helikoptern på 1 000 m.',
   },
   {
     id: 'lesson-2',
     number: 2,
-    name: 'Lektion 2: Höjd',
-    goal: 'Trappan, följ instruktören och höjdflygning',
-    intro: 'I dag går vi högre. Ta dig över varje trappsteg, följ mig – och sedan upp till 1 000 m.',
-    moments: ['stairs', 'follow', 'altitude'],
-    teaser: 'Nästa lektion: fritt fall. Då släpper du helikoptern på 1 000 m.',
+    name: 'Lektion 2: Fall och fånga',
+    goal: 'Fritt fall och sen hämtning',
+    intro: 'I dag faller vi. Vänta tills du passerat gränsen innan du hämtar upp – inte förr!',
+    moments: ['freefall', 'late-catch'],
+    teaser: 'Nästa lektion hänger vi en sandsäck i vinschen.',
   },
   {
     id: 'lesson-3',
     number: 3,
-    name: 'Lektion 3: Fritt fall',
-    goal: 'Fritt fall, hissen och sen hämtning',
-    intro: 'I dag faller vi. Vänta tills du passerat gränsen innan du hämtar upp – inte förr!',
-    moments: ['freefall', 'elevator', 'late-catch'],
-    teaser: 'Nästa lektion hänger vi en sandsäck i vinschen – och så stannar motorn.',
-  },
-  {
-    id: 'lesson-4',
-    number: 4,
-    name: 'Lektion 4: Last och nödläge',
-    goal: 'Sandsäcken, motorstopp, moln och ringbanan',
-    intro: 'Sista lektionen. Last i vinschen, ett motorstopp, flygning i moln – och ringbanan som belöning.',
-    moments: ['sandbag', 'engine', 'clouds', 'rings'],
+    name: 'Lektion 3: Vinschen',
+    goal: 'Sandsäcken i vinschen',
+    intro: 'Sista lektionen. Häng kvar i bandet medan vinschen går, och flyg vidare med lasten.',
+    moments: ['sandbag'],
     teaser: 'Nu återstår bara uppflygningen. Examinatorn väntar.',
   },
 ];
@@ -84,14 +72,17 @@ export const EXAM = {
       ],
     },
     {
-      id: 'exam-engine',
-      name: 'Motorstopp',
-      goal: 'Hovra kring 450 m tills motorn stannar. Hämta upp före 230 m när den startar igen',
+      id: 'exam-winch',
+      name: 'Vinschen',
+      goal: 'Hovra kring 200 m medan vinschen hämtar sandsäcken, håll dig sedan ovanför 150 m med lasten',
       maxS: 240,
-      steps: [{ type: 'engineout', at: 450, tol: 50, cutAfter: [3, 10], drop: 100, floor: 230 }],
+      steps: [
+        { type: 'winch', at: 200, tol: 50, holdS: 20, load: 25 },
+        { type: 'above', floor: 150, holdS: 15 },
+      ],
     },
   ],
-  teaser: `Första larmet: ${FIRST_ALARM}. Snart.`,
+  teaser: 'Räddningscentralen har larm som väntar på dig.',
 };
 
 /** Övning, lektion eller uppflygningen med ett visst id (t.ex. för ?demo=). */

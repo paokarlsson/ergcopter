@@ -210,6 +210,7 @@ Utseendet följer en mockup: mörka glaspaneler ovanpå scenen, rubriker och sif
 ## 9. Inställningar och data
 
 - Alla parametrar ligger i ett samlat konfigurationsobjekt.
+- Inställningspanelen har också en del för räddningsuppdragen (`missions-plan.md` §7): bibliotekets status, export och import av uppdragspaket, röst till biblioteket och nycklarna till Claude och ElevenLabs. Nycklarna sparas bara i webbläsaren (`skierg.keys.v1`) och följer aldrig med i ett paket eller en flyglogg.
 - Inställningspanel för operatören (tangent S, kugghjulet eller Inställningar på startskärmen) med redigering och återställning till standard. Sparas i localStorage.
 - Topplistan kan exporteras som JSON eller CSV och rensas (med bekräftelse).
 
@@ -217,7 +218,7 @@ Utseendet följer en mockup: mörka glaspaneler ovanpå scenen, rubriker och sif
 
 Varje flygning spelas in (`flightlog.js`), så att man i efterhand kan se vilka moment som är svåra och varför. Loggen är text som går att klistra in i en chatt för analys.
 
-- **Huvud:** övning, helikopter med databladet (`liftWkg`, `massKg`, `rotorR`, `hubH`, `G`, `rotorTauS`, `ceiling`), tidssteget, motorn, resultat och de slumpvärden övningen drog (när motorn stannar).
+- **Huvud:** övning eller uppdrag, helikopter med databladet (`liftWkg`, `massKg`, `rotorR`, `hubH`, `G`, `rotorTauS`, `ceiling`), tidssteget, motorn, resultat och de slumpvärden övningen drog (när motorn stannar). För ett räddningsuppdrag också nivån, svaret på "Bra uppdrag?" (`betyg`) och uppdragets data på en rad (`uppdrag`), så att det går att spela upp. Bildfrekvensen i snitt (`bildfrekvens`), eftersom en hackig scen känns som en trög helikopter.
 - **Sammanfattning** per moment och steg: tid och utfall, antal drag, snitteffekt och hur mycket effekten ändras från drag till drag, höjder, vändningar (farten byter riktning) och sättningar. Kraftkurvan sammanfattas med toppkraft och hur lång tid det tar från att kraften börjar tills effekten når motorn.
 - **Händelser:** steg, instruktörens besked, lyft, sättningar med fart, motorstopp, övertagande, paus och slut.
 - **Drag:** flygtiden då motorn fick draget, effekten, höjd och fart, effekten mot det som krävs (`P / P_req` i %, instrumentet visar samma minus 100), stigfarten draget leder till, om draget drev motorn (ok, dubblett, paus eller motorstopp) och kraftkurvan i N med tiden från första sampel (USB och demo).

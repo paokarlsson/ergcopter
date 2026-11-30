@@ -1,6 +1,8 @@
 // Spelarprofilen per namn (plan.md §7): grad, godkända övningar, bästa resultat,
-// genomförda lektioner, uppflygningen och loggboken med flygtid. Sparar bara
-// namnet och det man gjort – aldrig vikt eller ålder.
+// genomförda lektioner, uppflygningen, rekordet och loggboken med flygtid. Sparar
+// bara namnet och det man gjort – aldrig vikt eller ålder.
+
+import { updateRecord } from './record.js';
 
 const STORAGE_KEY = 'skierg.progress.v2';
 const V1_KEY = 'skierg.progress.v1'; // bara godkända övningar per namn
@@ -28,6 +30,8 @@ const emptyProfile = () => ({
   lessons: {}, // lektions-id → dagen den genomfördes första gången
   exam: { passed: null, lastTry: null, tries: 0 },
   rescue: false, // har nått Kebnekaise i skolhelikoptern och flyger räddningshelikoptern i fri flygning
+  record: null, // { wkg, ts }: bästa höjden i W/kg och när den sattes (missions-plan.md §3)
+  missions: {}, // uppdrags-id → { ts, rating }: när det flögs senast och om det var ett bra uppdrag
   flightS: 0, // loggbokens flygtid
   days: [], // dagar med minst en flygning
 });
@@ -59,27 +63,36 @@ export class Progress {
   /**
    * För in en flygning i profilen och loggboken.
    * @param {object} flight
-   * @param {'exercise'|'lesson'|'exam'|'free'} flight.kind
+   * @param {'exercise'|'lesson'|'exam'|'mission'|'free'} flight.kind
    * @param {string} [flight.id]
    * @param {string} [flight.status]      'passed' | 'failed' | 'running' (avbruten)
    * @param {object[]} [flight.moments]   { id, name, status, stars, score, summary }
    * @param {number} flight.flightS       tid i luften och på plattan, till loggboken
    * @param {boolean} [flight.rescue]     fri flygning som nådde skolhelikopterns tak (physics-plan.md §4)
+   * @param {number} [flight.recordWkg]   högsta höjden i W/kg (record.js), för flygningar som får sätta rekord
    * @param {number} now                  ms
-   * @returns {{ bests: {id, name, stars, summary, prev}[], lessonDone: boolean, promoted: boolean, rescue: boolean }}
-   *   bests: nya personbästa (prev = förra bästa, null första gången); rescue: fick räddningshelikoptern nu
+   * @returns {{ bests: {id, name, stars, summary, prev}[], lessonDone: boolean, promoted: boolean, rescue: boolean,
+   *   record: boolean }}
+   *   bests: nya personbästa (prev = förra bästa, null första gången); rescue: fick räddningshelikoptern nu;
+   *   record: nytt rekord
    */
   record(name, flight, now) {
     const today = dayOf(now);
-    const out = { bests: [], lessonDone: false, promoted: false, rescue: false };
+    const out = { bests: [], lessonDone: false, promoted: false, rescue: false, record: false };
     this.#update(name, (p) => {
+      if (flight.recordWkg > 0) {
+        const next = updateRecord(p.record, flight.recordWkg, now);
+        out.record = next !== p.record;
+        p.record = next;
+      }
       if (flight.rescue && !p.rescue) {
         p.rescue = true;
         out.rescue = true;
       }
       p.flightS += Math.max(0, flight.flightS);
       if (!p.days.includes(today)) p.days = [...p.days, today].slice(-MAX_DAYS);
-      for (const m of flight.moments ?? []) {
+      if (flight.kind === 'mission') p.missions = { ...p.missions, [flight.id]: { ts: now, rating: null } };
+      for (const m of flight.kind === 'mission' ? [] : flight.moments ?? []) {
         if (m.status !== 'passed') continue;
         if (!p.passed.includes(m.id)) p.passed.push(m.id);
         const prev = p.best[m.id] ?? null;
@@ -104,6 +117,13 @@ export class Progress {
     return out;
   }
 
+  /** Svaret på "Bra uppdrag?" för det senast flugna uppdraget med ett id. */
+  rateMission(name, id, rating) {
+    this.#update(name, (p) => {
+      if (p.missions[id]) p.missions = { ...p.missions, [id]: { ...p.missions[id], rating } };
+    });
+  }
+
   /** Antal dagar med flygning den här veckan (måndag–söndag). */
   daysThisWeek(name, now) {
     const monday = mondayOf(now);
@@ -118,6 +138,7 @@ export class Progress {
     p.best = { ...p.best };
     p.lessons = { ...p.lessons };
     p.exam = { ...emptyProfile().exam, ...p.exam };
+    p.missions = { ...p.missions };
     change(p);
     this.data[key] = p;
     this.#save();

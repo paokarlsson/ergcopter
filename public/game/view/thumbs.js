@@ -10,7 +10,7 @@ const W = 320;
 const H = 200;
 const GROUND = 172;
 const STILL = { blur: 0.8, angle: 0.4, tailAngle: 0.3 };
-const DUSK_IDS = ['exam', 'mission', 'altitude', 'late-catch'];
+const DUSK_IDS = ['exam', 'mission', 'late-catch'];
 
 /**
  * @param {HTMLCanvasElement} canvas
@@ -149,7 +149,7 @@ function text(ctx, str, x, y, size = 20, color = '#ffffff') {
   ctx.shadowBlur = 0;
 }
 
-const LESSON_MOTIF = { 1: 'first-lift', 2: 'stairs', 3: 'freefall', 4: 'sandbag' };
+const LESSON_MOTIF = { 1: 'stairs', 2: 'freefall', 3: 'sandbag' };
 
 // Motiven håller sig mellan rubriken upptill (y < 50) och stjärnorna nedtill (y > 150).
 const MOTIFS = {
@@ -180,23 +180,10 @@ const MOTIFS = {
     ctx.stroke();
     heli(ctx, c, l, 262, y - 18, 0.44);
   },
-  altitude(ctx, c, l) {
-    drawCloud(ctx, 70, 150, 0.8, c, 3);
-    drawCloud(ctx, 262, 140, 0.6, c, 5);
-    dashedLine(ctx, 62, c.guide);
-    text(ctx, '1 000 m', 230, 76, 18);
-    arrow(ctx, 50, 140, 74, c.guide);
-    heli(ctx, c, l, 160, 96, 0.48);
-  },
   freefall(ctx, c, l) {
     band(ctx, c, 134, 158);
     arrow(ctx, 200, 104, 132, '#ff6b5e');
     heli(ctx, c, l, 200, 82, 0.44);
-  },
-  elevator(ctx, c, l) {
-    band(ctx, c, 134, 158);
-    for (const [x, y] of [[50, 72], [120, 84], [190, 96]]) arrow(ctx, x, y, y + 36, '#ff6b5e');
-    heli(ctx, c, l, 268, 86, 0.4);
   },
   'late-catch'(ctx, c, l) {
     dashedLine(ctx, 160, '#ff6b5e');
@@ -219,53 +206,6 @@ const MOTIFS = {
     ctx.fill();
     ctx.stroke();
     heli(ctx, c, l, 160, 82, 0.46);
-  },
-  engine(ctx, c, l) {
-    for (const [x, y, r] of [[146, 58, 10], [134, 50, 8], [122, 44, 6]]) {
-      ctx.fillStyle = alpha('#3a3f47', 0.7);
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    arrow(ctx, 236, 96, 150, '#ff6b5e');
-    heli(ctx, c, l, 150, 98, 0.46);
-    ctx.fillStyle = '#ff6b5e';
-    ctx.beginPath();
-    ctx.arc(282, 74, 17, 0, Math.PI * 2);
-    ctx.fill();
-    text(ctx, '!', 282, 75, 26);
-  },
-  follow(ctx, c, l) {
-    band(ctx, c, 66, 124);
-    heli(ctx, c, { body: '#f4f5f7', accent: '#d3302a', trim: '#ffffff' }, 236, 96, 0.4);
-    heli(ctx, c, l, 92, 104, 0.4);
-  },
-  clouds(ctx, c, l) {
-    heli(ctx, c, l, 160, 104, 0.48);
-    ctx.fillStyle = alpha('#ffffff', 0.55);
-    ctx.fillRect(0, 0, W, H);
-    for (const [x, y, s, k] of [[60, 90, 1.6, 1], [250, 120, 1.8, 2], [150, 170, 2, 4], [210, 60, 1.4, 6]]) {
-      ctx.globalAlpha = 0.85;
-      drawCloud(ctx, x, y, s, c, k);
-    }
-    ctx.globalAlpha = 1;
-  },
-  patrol(ctx, c, l) {
-    band(ctx, c, 66, 128);
-    text(ctx, '400–500 m', 228, 82, 17);
-    ctx.strokeStyle = alpha('#ffffff', 0.8);
-    ctx.lineWidth = 2;
-    ctx.setLineDash([4, 5]);
-    ctx.beginPath();
-    ctx.moveTo(14, 104);
-    for (let x = 14; x <= 140; x += 10) ctx.lineTo(x, 100 + 12 * Math.sin(x / 18));
-    ctx.stroke();
-    ctx.setLineDash([]);
-    heli(ctx, c, l, 190, 108, 0.44);
-  },
-  rings(ctx, c, l) {
-    for (const [x, y] of [[156, 108], [216, 98], [276, 110]]) glowRing(ctx, c, x, y, 12, 30);
-    heli(ctx, c, l, 70, 110, 0.4);
   },
   exam(ctx, c, l) {
     pad(ctx, 112);
@@ -309,12 +249,6 @@ const MOTIFS = {
     ctx.fillStyle = '#d7263d';
     ctx.fillRect(229, 114, 14, 8);
     heli(ctx, c, l, 236, 76, 0.4);
-  },
-  landing(ctx, c, l) {
-    pad(ctx, 160);
-    glowRing(ctx, c, 160, GROUND + 4, 52, 7);
-    arrow(ctx, 250, 70, 140, c.guide);
-    heli(ctx, c, l, 160, 112, 0.5);
   },
   free(ctx, c, l) {
     heli(ctx, c, l, 160, 100, 0.5);

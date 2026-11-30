@@ -1,10 +1,12 @@
-// Fjällräddaren-menyn (plan.md §2–3): rubrik med helikoptern, karriärens steg som flikar
-// (flygskolan, övningar, uppflygning, räddningsuppdrag), ett rutnät av kort med bild och
-// stjärnor på en glaspanel och en sidopanel som beskriver det valda. Ett drag startar förslaget.
+// Fjällräddaren-menyn (plan.md §2–3, missions-plan.md §4): rubrik med helikoptern, karriärens
+// steg som flikar (flygskolan, övningar, uppflygning, räddningsuppdrag), ett rutnät av kort med
+// bild och stjärnor på en glaspanel och en sidopanel som beskriver det valda. Ett drag startar
+// förslaget; under Räddningsuppdrag är det larmet radion läser just nu.
 
 import { drawThumb } from './thumbs.js';
 import { drawHelicopter } from './heli-draw.js';
 import { programOf } from '../core/exercise.js';
+import { LEVEL_NAMES } from '../core/mission.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -34,7 +36,9 @@ const STEPS = [
     id: 'missions',
     label: 'Räddningsuppdrag',
     title: 'Räddningsuppdrag',
-    text: 'Skarpa larm med patienter, väder och tidsgränser. Uppdragen öppnas efter uppflygningen.',
+    text:
+      'Räddningscentralen har alltid tre larm: lätt, medel och svår räddning, efter vad du klarar. ' +
+      'Radion läser dem ett i taget – dra när du hör det du vill ta.',
   },
 ];
 
@@ -49,12 +53,13 @@ const STATE = {
 };
 
 // Bilden till uppflygningens moment, från övningen som liknar det mest
-const EXAM_THUMBS = { 'exam-hover': 'hover', 'exam-freefall': 'freefall', 'exam-engine': 'engine', 'exam-landing': 'landing' };
+const EXAM_THUMBS = { 'exam-hover': 'hover', 'exam-freefall': 'freefall', 'exam-winch': 'sandbag' };
 
 export class CareerMenu {
   #art = new Map(); // färdiga kortbilder, så att ett flikbyte inte ritar om helikoptrarna
   #artColors = null;
   #heroLivery = null; // rubrikens helikopter
+  #buttons;
 
   constructor() {
     this.el = {
@@ -75,6 +80,8 @@ export class CareerMenu {
     this.tab = 'school';
     this.m = null;
     this.onChoose = null;
+    this.onTab = null; // (tab) => void, när fliken byts
+    this.#buttons = new Map(); // kortens knappar per val, för att markera larmet radion läser
     this.el.free.addEventListener('click', () => this.onChoose?.(null));
   }
 
@@ -86,7 +93,11 @@ export class CareerMenu {
    * @param {{ item, stars: number|null }[]} m.exercises
    * @param {object|null} m.suggested  det ett drag startar, null = fri flygning
    * @param {boolean} m.junior
-   * @param {string|null} m.alarm      text om larmen (junior)
+   * @param {string|null} m.alarm      text om larmen
+   * @param {{ open: boolean, noRecord: boolean, alarms: object[], text: string, livery: object }} m.missions
+   *   räddningsuppdragen: open = spelaren får uppdrag, alarms = chefens larm (program), text = beskedet
+   *   när det saknas larm, livery = helikoptern uppdragen flygs med
+   * @param {string} [m.tab]           fliken menyn öppnas på
    * @param {object} m.colors          scenens färger, till bilderna
    * @param {object} m.school, m.rescue  helikoptrarnas utseende
    * @param {(item: object|null) => void} onChoose
@@ -100,20 +111,38 @@ export class CareerMenu {
     e.logbook.textContent = m.logbook;
     e.alarm.hidden = !m.alarm;
     e.alarm.textContent = m.alarm ?? '';
-    e.free.hidden = !m.junior;
+    e.free.hidden = !m.missions.open;
     e.pull.replaceChildren('Dra för att starta', Object.assign(document.createElement('strong'), { textContent: m.suggested?.name ?? 'Fri flygning' }));
     this.#heroLivery = m.rescue;
     this.#drawHero();
     // Fliken där förslaget finns
     const s = m.suggested;
-    this.tab = !s ? (m.junior ? 'missions' : 'school') : s.kind === 'exam' ? 'exam' : s.steps ? 'exercises' : 'school';
+    this.tab = m.tab ?? (!s ? (m.junior ? 'missions' : 'school') : s.kind === 'exam' ? 'exam' : s.steps ? 'exercises' : 'school');
     this.#render();
   }
 
   /** Byt flik med siffertangenterna 1–4. */
   showStep(index) {
     if (!this.m || !STEPS[index]) return;
-    this.tab = STEPS[index].id;
+    this.#setTab(STEPS[index].id);
+  }
+
+  /** Markerar det ett drag startar, t.ex. larmet radion läser just nu. */
+  highlight(item) {
+    if (!this.m) return;
+    this.m.suggested = item;
+    for (const [it, b] of this.#buttons) b.classList.toggle('suggested', it === item);
+    this.el.pull.replaceChildren('Dra för att starta', Object.assign(document.createElement('strong'), { textContent: item?.name ?? 'Fri flygning' }));
+    const b = this.#buttons.get(item);
+    if (b) {
+      this.el.sideGoal.hidden = false;
+      this.el.sideGoal.textContent = b.dataset.goal;
+    }
+  }
+
+  #setTab(tab) {
+    this.tab = tab;
+    this.onTab?.(tab);
     this.#render();
   }
 
@@ -126,19 +155,17 @@ export class CareerMenu {
       exam: m.exam.state === 'passed',
       missions: false,
     };
+    this.#buttons.clear();
     e.steps.replaceChildren(
       ...STEPS.map((step, i) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.role = 'tab';
-        b.className = `step${step.id === 'missions' && !m.junior ? ' locked' : ''}`;
+        b.className = `step${step.id === 'missions' && !m.missions.open ? ' locked' : ''}`;
         b.setAttribute('aria-selected', String(step.id === this.tab));
         b.append(`${i + 1}. ${step.label}`);
         if (done[step.id]) b.append(Object.assign(document.createElement('span'), { className: 'done', textContent: '✓' }));
-        b.addEventListener('click', () => {
-          this.tab = step.id;
-          this.#render();
-        });
+        b.addEventListener('click', () => this.#setTab(step.id));
         return b;
       })
     );
@@ -215,18 +242,27 @@ export class CareerMenu {
           ...moments.map((x, i) => this.#card({ title: `${i + 1}. ${x.name}`, thumb: EXAM_THUMBS[x.id] ?? 'hover', goal: `${x.goal}.`, info: true })),
         ];
       }
-      default:
-        return [
-          this.#card({
-            title: 'Första larmet',
-            thumb: 'mission',
-            state: m.junior ? null : 'later',
-            stateText: m.junior ? 'Kommer snart' : null,
-            goal: m.alarm ?? 'Skadad skidåkare vid Suljätten, 845 m. Kräver godkänd uppflygning.',
-            disabled: true,
-            livery: m.rescue,
-          }),
-        ];
+      default: {
+        const ms = m.missions;
+        const livery = ms.livery ?? m.rescue;
+        if (!ms.open || !ms.alarms.length) {
+          return [
+            this.#card({
+              item: null,
+              title: ms.noRecord ? 'Provflygning' : 'Räddningsuppdrag',
+              thumb: ms.noRecord ? 'free' : 'mission',
+              state: ms.open ? null : 'later',
+              stateText: ms.open && !ms.noRecord ? 'Inga larm just nu' : null,
+              goal: ms.text,
+              disabled: !ms.noRecord,
+              livery,
+            }),
+          ];
+        }
+        return ms.alarms.map((p) =>
+          this.#card({ item: p, title: `${LEVEL_NAMES[p.level]} räddning`, thumb: 'mission', stateText: p.name, goal: p.alarmText, livery })
+        );
+      }
     }
   }
 
@@ -245,10 +281,12 @@ export class CareerMenu {
     const li = document.createElement('li');
     const b = document.createElement(info ? 'div' : 'button');
     b.className = `card-btn${info ? '' : ' menu-item'}${item && item === m.suggested ? ' suggested' : ''}`;
+    b.dataset.goal = goal;
     if (!info) {
       b.type = 'button';
       b.disabled = disabled;
       b.addEventListener('click', () => this.onChoose?.(item));
+      if (item) this.#buttons.set(item, b);
     }
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');

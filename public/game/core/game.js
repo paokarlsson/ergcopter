@@ -6,6 +6,9 @@
 // till MENU, så att man kan fortsätta öva. "Flyg igen" går från FINISHED till READY.
 // Den som står på ergen behöver inte röra skärmen: ett drag i MENU startar det
 // föreslagna valet, och ett drag efter en övnings resultat går tillbaka till MENU.
+// Räddningsuppdragen (missions-plan.md §4): radion läser chefens tre larm ett i taget i
+// menyn, och ett drag tar det som läses. Efter ett uppdrag är ett drag inom några sekunder
+// ett ja på "Bra uppdrag?".
 // I fri flygning flyger barn skolhelikoptern utan tak och övriga skolhelikoptern upp till
 // Kebnekaise. Når man taket slutar passet som godkänt för räddningshelikoptern (physics-plan.md §4).
 // Ren logik utan DOM. Tiden kommer utifrån via tick(t) i sekunder.
@@ -21,6 +24,11 @@ export const STATES = ['IDLE', 'SETUP', 'MENU', 'READY', 'COUNTDOWN', 'FLYING', 
 
 /** Så länge efter att menyn eller ett övningsresultat visats räknas inga drag, så att man hinner läsa. */
 export const STROKE_GRACE_S = 3;
+
+/** Så länge radion läser varje larm innan nästa. */
+export const ALARM_READ_S = 8;
+/** Fönstret efter ett uppdrag då ett drag är ett ja på "Bra uppdrag?" (s efter resultatet). */
+export const RATING_WINDOW_S = [2, 8];
 
 /** Helikoptern som övningarna flygs med. */
 export const EXERCISE_HELICOPTER = 'school';
@@ -46,6 +54,7 @@ export class Game {
     this.rescue = false; // deltagaren flyger räddningshelikoptern i fri flygning (efter uppflygningen eller Kebnekaise)
     this.run = null; // ExerciseRun under en övning
     this.suggested = null; // förslaget i menyn som ett drag startar, null = fri flygning
+    this.alarms = []; // chefens larm som radion läser ett i taget (program från mission.js)
     this.menuFor = 0; // s i MENU
     this.flight = null;
     this.log = null; // flygloggen för senaste flygningen (flightlog.js)
@@ -120,6 +129,23 @@ export class Game {
     this.suggested = exercise ?? null;
   }
 
+  /** Chefens larm (uppdragsprogram), som radion läser ett i taget. Tom lista = inga larm. */
+  setAlarms(programs) {
+    this.alarms = programs ?? [];
+  }
+
+  /** Larmet radion läser nu, eller null. Byts var ALARM_READ_S sekund. */
+  get alarmIndex() {
+    if (this.state !== 'MENU' || !this.alarms.length) return null;
+    return Math.floor(this.menuFor / ALARM_READ_S) % this.alarms.length;
+  }
+
+  /** Det ett drag i menyn startar: larmet som läses, annars förslaget. */
+  get pick() {
+    const i = this.alarmIndex;
+    return i === null ? this.suggested : this.alarms[i];
+  }
+
   /** Om deltagaren har visat att hen orkar räddningshelikoptern och flyger den i fri flygning. */
   setRescue(rescue) {
     this.rescue = Boolean(rescue);
@@ -131,13 +157,14 @@ export class Game {
   }
 
   /**
-   * Val i menyn: en övning (EXERCISES), lektion eller uppflygningen (lessons.js),
-   * eller null för fri flygning. Skolan flygs med skolhelikoptern.
+   * Val i menyn: en övning (EXERCISES), lektion, uppflygningen (lessons.js), ett uppdrag
+   * (mission.js missionProgram) eller null för fri flygning. Skolan flygs med skolhelikoptern,
+   * uppdragen och fri flygning med deltagarens egen.
    */
   choose(exercise) {
     if (this.state !== 'MENU') return;
     this.exercise = exercise ?? null;
-    this.helicopter = exercise ? getHelicopter(EXERCISE_HELICOPTER) : this.ownHelicopter;
+    this.helicopter = exercise && exercise.kind !== 'mission' ? getHelicopter(EXERCISE_HELICOPTER) : this.ownHelicopter;
     this.#set('READY');
   }
 
@@ -186,11 +213,20 @@ export class Game {
     if (this.state === 'MENU') {
       // Dra för att starta förslaget, direkt till nedräkningen.
       if (this.menuFor < STROKE_GRACE_S) return;
-      this.choose(this.suggested);
+      this.choose(this.pick);
       this.startCountdown();
       return;
     }
     if (this.state === 'FINISHED') {
+      if (this.exercise?.kind === 'mission' && this.finishedFor < RATING_WINDOW_S[1]) {
+        // "Bra uppdrag?": ett drag i fönstret är ett ja. Dragen precis efter målgången räknas inte.
+        if (this.finishedFor >= RATING_WINDOW_S[0] && this.result.rating === null) {
+          this.result.rating = true;
+          this.log.event(this.flight.t, 'betyg: bra uppdrag');
+          this.#emit('rating', this.result);
+        }
+        return;
+      }
       // Efter en övning: dra för att gå tillbaka till menyn.
       if (this.exercise && this.finishedFor >= STROKE_GRACE_S) this.#toMenu();
       return;
@@ -264,12 +300,15 @@ export class Game {
     const cfg = this.flightConfig;
     this.flight = new Flight(cfg, this.player.mass);
     const ex = this.exercise;
+    if (ex?.startH) this.flight.hoverAt(ex.startH); // uppdragen börjar i luften, på väg mot första platsen
     // I fri flygning är skolhelikopterns tak ett prov: når man det slutar passet som godkänt.
     this.ceilingTest = !ex && cfg.ceiling > 0 ? cfg.ceiling : 0;
     const log = new FlightLog({
       cfg,
       P0: this.flight.rotorP0,
-      program: ex ? { kind: ex.steps ? 'exercise' : ex.kind ?? 'lesson', id: ex.id, name: ex.name } : null,
+      program: ex
+        ? { kind: ex.steps ? 'exercise' : ex.kind ?? 'lesson', id: ex.id, name: ex.name, level: ex.level, mission: ex.mission }
+        : null,
       helicopter: this.helicopter?.id ?? null,
       player: { name: this.player.name, klass: this.player.klass },
       showRaw: this.cfg.showRawWatts,
@@ -344,6 +383,7 @@ export class Game {
       duration: f.t,
       reason,
       helicopter: this.helicopter.id,
+      rating: null, // "Bra uppdrag?": true efter ett ja
       milestone: this.highestMilestone(f.hMax),
       endH: f.h,
       stats: this.#strokeStats(),
@@ -351,7 +391,7 @@ export class Game {
         ? {
             id: this.exercise.id,
             name: this.exercise.name,
-            kind: this.run.program.kind, // 'exercise' | 'lesson' | 'exam'
+            kind: this.run.program.kind, // 'exercise' | 'lesson' | 'exam' | 'mission'
             status: this.run.status, // 'running' om passet avbröts
             failReason: this.run.failReason,
             results: this.run.moments.at(-1)?.results ?? this.run.results,
