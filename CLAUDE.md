@@ -5,6 +5,7 @@ Ergcopter är ett helikopterspel som drivs av en Concept2 SkiErg: effekten från
 - `spec.md` beskriver grundspelet: datakälla, signal, fysik, spelflöde, UI och standardvärden (§12).
 - `plan.md` beskriver Fjällräddaren och byggordningen (§8).
 - `physics-plan.md` beskriver den riktiga fysiken: besluten, helikoptrarnas datablad och vem som flyger vad.
+- `missions-plan.md` beskriver räddningsuppdragen: rekordet, chefens tre larm, rutterna som Claude bygger, uppdragspaketen och byggordningen (§10).
 
 Uppdatera dem när beteendet ändras. Kommentarer i koden hänvisar till dem, till exempel `(spec §5)` eller `(plan.md §3)`.
 
@@ -54,7 +55,8 @@ public/                  allt som publiceras, statiska filer utan byggsteg
       autopilot.js       pilot för övningarna: tester, tools/exercises.js och ?demo=<id>
       helicopters.js     helikoptrarnas datablad och vem som flyger vad (plan.md §4, physics-plan.md)
       leaderboard.js     topplistan (localStorage)
-      progress.js        spelarprofilen: grad, stjärnor, lektioner, loggbok (localStorage)
+      progress.js        spelarprofilen: grad, stjärnor, lektioner, rekordet, loggbok (localStorage)
+      record.js          rekordet: högsta höjden i W/kg, som tappar 2 % i veckan (missions-plan.md §3)
       results.js         resultatet: topparna kring maxhöjden, meningen och vilket rekord det blev
       calibration.js     förväntat utfall i helikoptrarna och balanskontroll (spec §12)
       milestones.js      fjälltopparna, med källor

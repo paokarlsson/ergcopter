@@ -8,6 +8,7 @@ import { Progress, dayOf, formatFlightTime } from './core/progress.js';
 import { EXERCISES, stepGuides, starText, starGuide, describeResults } from './core/exercise.js';
 import { LESSONS, EXAM, GRADES, FIRST_ALARM, careerState, findProgram } from './core/lessons.js';
 import { getHelicopter, freeFlightHelicopter, liftPower, KEBNEKAISE_M, INSTRUCTOR_LIVERY } from './core/helicopters.js';
+import { recordWkg } from './core/record.js';
 import { peaksAround, heightVerdict, recordKind } from './core/results.js';
 import { autopilot } from './core/autopilot.js';
 import { Rotor } from './view/rotor.js';
@@ -321,6 +322,7 @@ function recordFlight(result) {
       flightS: result.duration,
       moments: (ex?.moments ?? []).map((m) => ({ ...m, summary: describeResults(m.results) })),
       rescue: !ex && result.reason === 'ceiling', // Kebnekaise i skolhelikoptern
+      recordWkg: ex ? 0 : recordWkg(game.helicopter, result.hMax), // fri flygning sätter rekordet (missions-plan.md §3)
     },
     Date.now()
   );

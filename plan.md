@@ -29,6 +29,8 @@ Uppdrag bedöms därför på precision, säkerhet och beslut, inte på hur högt
 
 ## 2. Karriär
 
+> Ersätts av `missions-plan.md`: ingen befordran utöver räddningshelikoptern, och chefen erbjuder alltid tre larm efter ditt rekord.
+
 | Grad | Helikopter | Innehåll |
 |---|---|---|
 | Aspirant | Skolhelikopter | Bara övningar från verkstan, inga skarpa räddningar |
@@ -174,6 +176,8 @@ Egna, påhittade namn på helikoptrarna i stället för riktiga modeller, så sl
 
 ## 5. Skarpa uppdrag (junior och uppåt)
 
+> Ersätts av `missions-plan.md`: rutter som Claude bygger, med lätt, medel och svår räddning och uppdragspaket som fungerar utan nycklar.
+
 ### Faser i ett uppdrag
 
 1. **Utlarmning:** "Skadad skidåkare vid Suljätten, 845 m. Tar du uppdraget?" Man väljer **Ja** eller **Nej**.
@@ -248,7 +252,7 @@ Vädret gör att samma uppdrag blir olika varje gång och att det inte räcker a
 4. ✅ **Hjälplinjer på skärmen:** målhöjd som streckad linje, hovringsband som fylls på med en lysande ring på målhöjden runt helikoptern, släpphöjd och fångstzon i fritt fall, och verkstaden vid startplatsen. Rubriken uppe till vänster säger vilken övning det är ("Övning 3 – Hovring", i lektioner också momentet). Panelen till höger tar effektstapelns plats under övningen och visar uppgiften med ett kort råd och återkopplingen, vad som krävs för en, två och tre stjärnor i steget (`starGuide` i `exercise.js`, samma gränser som bedömningen) som rader med guldstjärnor, höjd, mål och den relativa effekten, och effekten de senaste 30 sekunderna. `?demo=hover` (eller annat övnings-id) flyger en övning utan erg.
 5. ✅ **Profiler och grader** som sparas på namnet, med loggbok och personbästa.
 6. ✅ **Uppflygningen**, lektionerna, övningarna 5–14 och den lätta räddningshelikoptern. `?demo=<id>` flyger en övning, lektion (`lesson-1`) eller uppflygningen (`exam`) med autopiloten.
-7. **Skarpa uppdrag** med larmskärm (Ja/Nej), vinsch och patient som last.
+7. **Skarpa uppdrag:** byggordningen står i `missions-plan.md` §10.
 8. **Väder:** vädermotor med frö, byar, luftgropar, uppvind, motvind och prognos i larmet.
 9. **Svårare grader:** tung helikopter, tidsgräns, flera patienter, moln och isbildning.
 
