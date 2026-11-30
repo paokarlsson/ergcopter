@@ -98,6 +98,46 @@ export class ResultScreen {
   }
 
   /**
+   * Räddningsuppdrag (missions-plan.md §4): framme eller inte, platserna längs rutten och
+   * frågan "Bra uppdrag?", som besvaras med ett drag.
+   * @param {object} result  från spelet, med result.exercise.kind === 'mission'
+   * @param {{ level: string, record: boolean }} info  nivån som text, och om det blev nytt rekord
+   */
+  showMission(result, { level, record }) {
+    const e = this.el;
+    this.#reset();
+    const ex = result.exercise;
+    const status = ex.status === 'running' ? 'aborted' : ex.status;
+    e.kicker.classList.toggle('record', record);
+    e.kickerText.textContent = `${level} räddning: ${ex.name}`;
+    e.height.dataset.status = status === 'passed' ? 'passed' : 'aborted';
+    e.height.textContent = status === 'passed' ? 'Framme!' : status === 'failed' ? 'Avbrutet' : 'Avbrutet';
+    e.verdict.textContent = status === 'failed' ? ex.failReason : record ? 'Högre än du någonsin flugit förut.' : '';
+    this.#stats([
+      ['Tid', clock(result.duration)],
+      ['Högsta höjd', `${fmtM(result.hMax)} m`],
+      ['Antal drag', String(result.stats.strokes)],
+    ]);
+    const steps = ex.plan.length ? programSteps(result) : [];
+    e.list.hidden = !steps.length;
+    e.list.replaceChildren(
+      ...steps.map((name) => {
+        const li = Object.assign(document.createElement('li'), { textContent: `✓ ${name}` });
+        li.dataset.status = 'passed';
+        return li;
+      })
+    );
+    this.showRating(result.rating);
+    e.next.textContent = 'Nya larm';
+    e.hint.textContent = 'Dra för att fortsätta';
+  }
+
+  /** Raden om "Bra uppdrag?": frågan, eller tacket efter ett ja. */
+  showRating(rating) {
+    this.#note(rating ? 'Tack! Centralen sparar uppdraget som ett bra jobb.' : 'Bra uppdrag? Dra en gång om det var ett bra jobb.');
+  }
+
+  /**
    * Övning, lektion eller uppflygning.
    * @param {object} extra  från profilen: { bests, promoted, teaser, next, heliName, livery, date }
    */
@@ -216,4 +256,9 @@ function drawCertificateHeli(canvas, livery) {
   ctx.scale(1.3, 1.3);
   drawHelicopter(ctx, { blur: 0, angle: 0.3, tailAngle: 0.5 }, c, livery);
   ctx.restore();
+}
+
+/** Platserna man passerade i ett uppdrag, i ordning (de avklarade stegen med namn). */
+function programSteps(result) {
+  return (result.exercise.results ?? []).map((r) => r.name).filter(Boolean);
 }

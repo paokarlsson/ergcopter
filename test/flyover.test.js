@@ -88,12 +88,13 @@ test('nytt pass börjar vid startplatsen', () => {
 });
 
 test('skolans scen ritas: instruktören, ringar, moln, vinsch och helikoptern vid verkstan', async () => {
-  const { stepGuides, getExercise } = await import('../public/game/core/exercise.js');
+  const { stepGuides } = await import('../public/game/core/exercise.js');
+  const { FOLLOW, RINGS, CLOUDS } = await import('./fixtures.js');
   const r = new GameRenderer({ clientWidth: W, clientHeight: H, width: 0, height: 0, getContext: () => ctx });
   const rotor = { omega: 12, blur: 0.5, angle: 0, tailAngle: 0 };
-  const follow = { ...getExercise('follow').steps[1], t0: 0 };
-  const rings = { ...getExercise('rings').steps[1], t0: 0, outcomes: [true, false] };
-  const clouds = getExercise('clouds').steps[1];
+  const follow = { ...FOLLOW.steps[1], t0: 0 };
+  const rings = { ...RINGS.steps[1], t0: 0, outcomes: [true, false] };
+  const clouds = CLOUDS.steps[0];
   const views = [
     { guides: stepGuides(follow, 10).lines, buddyLivery: { body: '#00f', trim: '#fff', label: 'INSTR' } },
     { guides: stepGuides(rings, 12).lines },

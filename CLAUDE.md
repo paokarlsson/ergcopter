@@ -17,11 +17,12 @@ node --test test/physics.test.js  # en testfil
 npm run simulate                  # strategisimulatorn: maxhöjder i båda helikoptrarna (--set namn=värde provar ett annat datablad)
 npm run exercises                 # övningar, lektioner och uppflygningen headless med autopilot
 npm run flightlog -- logg.txt     # läser en flyglogg och spelar upp den (--set namn=värde provar andra parametrar)
+npm run pack                      # bygger grundpaketet med räddningsuppdrag (public/packs/) och kontrollerar varje uppdrag
 node server.js                    # http://localhost:3000 (PORT=… för annan port)
 docker compose up                 # samma server i Docker, public/ monteras live
 ```
 
-- `?demo` (knappen Demo på startskärmen) flyger en demospelare utan erg. `?demo=<id>` låter autopiloten flyga en övning (t.ex. `hover`, `freefall`, `rings`; se `core/exercise.js`), en lektion (`lesson-1` … `lesson-4`) eller uppflygningen (`exam`). `dashboard.html?demo` visar live-dashboarden med påhittad data.
+- `?demo` (knappen Demo på startskärmen) flyger en demospelare utan erg. `?demo=<id>` låter autopiloten flyga en övning (t.ex. `hover`, `freefall`, `sandbag`; se `core/exercise.js`), en lektion (`lesson-1` … `lesson-3`) eller uppflygningen (`exam`). `?demo=alarms` visar chefens tre larm i menyn och `?demo=mission` flyger ett räddningsuppdrag. `dashboard.html?demo` visar live-dashboarden med påhittad data.
 - Tangenter i spelet: Enter startar så högt som möjligt, Esc avbryt, S inställningar, L flygloggar, D debug, F helskärm. På startskärmen och i Fjällräddaren-menyn flyttar piltangenterna mellan valen, och i menyn byter 1–4 flik. I flygloggarnas uppspelning spelar och pausar mellanslag, och pilarna spolar.
 - Varje flygning spelas in som en flyglogg (spec §9.1). Klistrar någon in en logg: spara den i en fil och kör `npm run flightlog -- fil` för sammanfattning, de sista dragen före varje sättning och uppspelning.
 - CI (`.github/workflows/pages.yml`) kör `node --test` och `node tools/simulate.js` och publicerar sedan `public/` på GitHub Pages vid push till `master`.
@@ -41,6 +42,7 @@ public/                  allt som publiceras, statiska filer utan byggsteg
     live.js              livedata från spelet till dashboarden (BroadcastChannel)
     sources/             datakällor: usb, ble (Bluetooth), mock (?demo), scripted (tester)
   dashboard/             dashboard.js, forcecurve.js, dashboard.css
+  packs/                 uppdragspaketen som följer med spelet (index.json listar dem; bygg med npm run pack)
   fonts/                 Barlow Condensed (woff2) med licens (OFL.txt)
   game/
     main.js              kopplar ihop allt: källa → spel → rendering, knappar, tangenter, loop
@@ -52,6 +54,10 @@ public/                  allt som publiceras, statiska filer utan byggsteg
       game.js            spelflödet, tillstånd IDLE → … → FINISHED (spec §7)
       exercise.js        övningsmotorn och övningarna (plan.md §3)
       lessons.js         lektionerna, uppflygningen och vad som är öppet i dag (plan.md §3)
+      mission.js         räddningsuppdragen: formatet, kontrollen, nivån mot rekordet, uppdraget som program (missions-plan.md §5)
+      chief.js           räddningscentralen: de tre larmen ur biblioteket och radions fraser (missions-plan.md §4)
+      library.js         uppdragsbiblioteket och paketen: läsa, lägga in, exportera (missions-plan.md §7)
+      generate.js        uppdrag som Claude bygger: kraven, prompten, schemat och tolkningen av svaret
       autopilot.js       pilot för övningarna: tester, tools/exercises.js och ?demo=<id>
       helicopters.js     helikoptrarnas datablad och vem som flyger vad (plan.md §4, physics-plan.md)
       leaderboard.js     topplistan (localStorage)
@@ -61,7 +67,7 @@ public/                  allt som publiceras, statiska filer utan byggsteg
       calibration.js     förväntat utfall i helikoptrarna och balanskontroll (spec §12)
       milestones.js      fjälltopparna, med källor
       flightlog.js       flygloggen: inspelning, text, tolkning och de sparade loggarna (spec §9.1)
-      replay.js, sim.js  snabbspolad landning, headless-körning och uppspelning av flygloggar
+      replay.js, sim.js  snabbspolad landning, headless-körning, uppspelning av flygloggar och provflygningen av uppdrag
     view/                allt som ritar, visar eller låter
       render.js          canvasen (2D): himmel, berg, helikopter, hjälplinjer, höjdskalan
       heli-draw.js, mountains.js    ritfunktioner: helikoptern, moln, granar, toppar med etiketter
@@ -74,10 +80,13 @@ public/                  allt som publiceras, statiska filer utan byggsteg
       career.js, thumbs.js  Fjällräddaren-menyn och korten med ritade bilder
       results.js         resultatskärmen
       logplayer.js       flygloggarna med uppspelning
+      radio.js           radion: inspelat ljud ur biblioteket, annars webbläsarens röst
+      ai.js              Claude och ElevenLabs med egna nycklar (bara i webbläsaren)
+      library-store.js   bibliotekets lagring i IndexedDB
       rotor.js           rotorns animation
       audio.js, helicopter-sound.js rotorljud (Web Audio)
 test/                    node:test, en fil per område
-tools/                   simulate.js, exercises.js, flightlog.js
+tools/                   simulate.js, exercises.js, flightlog.js, pack.js
 server.js                minimal statisk server utan beroenden
 ```
 

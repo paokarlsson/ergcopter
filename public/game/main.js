@@ -6,9 +6,14 @@ import { Engine } from './core/engine.js';
 import { Leaderboard } from './core/leaderboard.js';
 import { Progress, dayOf, formatFlightTime } from './core/progress.js';
 import { EXERCISES, stepGuides, starText, starGuide, describeResults } from './core/exercise.js';
-import { LESSONS, EXAM, GRADES, FIRST_ALARM, careerState, findProgram } from './core/lessons.js';
-import { getHelicopter, freeFlightHelicopter, liftPower, KEBNEKAISE_M, INSTRUCTOR_LIVERY } from './core/helicopters.js';
-import { recordWkg } from './core/record.js';
+import { LESSONS, EXAM, GRADES, careerState, findProgram } from './core/lessons.js';
+import { getHelicopter, freeFlightHelicopter, missionHelicopter, liftPower, KEBNEKAISE_M, INSTRUCTOR_LIVERY } from './core/helicopters.js';
+import { recordWkg, recordNow, recordHeight } from './core/record.js';
+import { MissionLibrary } from './core/library.js';
+import { offerAlarms, alarmText, alarmParts, missingLevels, RADIO_PHRASES, NO_RECORD_TEXT } from './core/chief.js';
+import { missionProgram, LEVEL_NAMES } from './core/mission.js';
+import { missionSpec } from './core/generate.js';
+import { checkMission } from './core/sim.js';
 import { peaksAround, heightVerdict, recordKind } from './core/results.js';
 import { autopilot } from './core/autopilot.js';
 import { Rotor } from './view/rotor.js';
@@ -22,6 +27,9 @@ import { FlightLogView } from './view/logplayer.js';
 import { Replay, landingTrajectory } from './core/replay.js';
 import { FlightLogStore } from './core/flightlog.js';
 import { RotorSound } from './view/audio.js';
+import { Radio } from './view/radio.js';
+import { openLibraryStore } from './view/library-store.js';
+import { loadKeys, saveKeys, askClaude, speakWithElevenLabs } from './view/ai.js';
 import { now } from '../shared/sources/source.js';
 import { MockSource } from '../shared/sources/mock.js';
 import { UsbPm5Source } from '../shared/sources/usb.js';
@@ -56,6 +64,19 @@ sound.setEnabled(cfg.sound);
 const preview = new Engine(cfg);
 const live = openLive(); // till dashboarden i en annan flik
 const screenControls = document.getElementById('screen-controls');
+// Räddningsuppdragen (missions-plan.md §7): biblioteket med inbyggda, importerade och genererade
+// uppdrag, och radion som läser larmen och beskeden.
+const library = new MissionLibrary();
+const radio = new Radio(library);
+radio.enabled = cfg.radio;
+const libraryReady = loadLibrary();
+let missionPrograms = []; // chefens larm i menyn just nu
+let lastAlarm = null; // larmet radion läste senast
+let missionLog = null; // flygloggen för senaste uppdraget, som uppdateras med svaret på "Bra uppdrag?"
+const fps = { frames: 0, time: 0 }; // bildfrekvensen under flygningen, till flygloggen
+let keys = loadKeys(); // Claude och ElevenLabs, bara i den här webbläsaren
+const generated = new Set(); // nivåer Claude redan har försökt bygga för en deltagare och ett rekord
+let busy = null; // vad som pågår i bakgrunden (generering, röst), till statusraden
 
 let source = null;
 let sourceKind = null;
@@ -177,14 +198,26 @@ const DEMO_PROFILE = [
 ];
 async function runDemo() {
   await connect('mock');
-  const program = findProgram(new URLSearchParams(location.search).get('demo'));
-  game.openSetup(program ? 'career' : 'free');
+  const id = new URLSearchParams(location.search).get('demo');
+  // ?demo=mission flyger ett medeluppdrag ur biblioteket, ?demo=alarms visar chefens larm i menyn,
+  // båda för en demospelare med räddningshelikoptern och 1,6 W/kg.
+  const missions = id === 'mission' || id === 'alarms';
+  if (missions) {
+    await libraryReady;
+    if (!(recordNow(savedProgress.profile('Demo').record, Date.now()) > 0) || !savedProgress.profile('Demo').rescue) {
+      savedProgress.record('Demo', { kind: 'free', flightS: 0, rescue: true, recordWkg: 1.6 }, Date.now());
+    }
+  }
+  const rescue = getHelicopter('rescue');
+  const alarm = id === 'mission' ? offerAlarms(library.list(), rescue, 1.6).find((a) => a.level === 'medium') : null;
+  const program = alarm ? missionProgram(alarm.mission, rescue) : findProgram(id);
+  game.openSetup(program || missions ? 'career' : 'free');
   ui.setupError(game.submitSetup({ name: 'Demo', mass: 80, age: 30 }));
   if (program) game.choose(program);
   const pilot = autopilot();
   const start = now();
   setInterval(() => {
-    if (program) {
+    if (program || missions) {
       // Utanför flygningen drar demospelaren lugnt, så att menyn och resultatet går vidare.
       // I Fjällräddaren-menyn vilar den först en stund, så att man hinner se menyn.
       const run = game.state === 'FLYING' ? game.run : null;
@@ -228,7 +261,12 @@ game.on('state', ({ from, to }) => {
   if (to === 'IDLE' || to === 'READY' || to === 'FINISHED') ui.clearToasts();
   // Demoturens berg och konfetti ska inte ligga kvar när någon tar över.
   if (to === 'IDLE' || to === 'SETUP' || to === 'COUNTDOWN') renderer.clearMountains();
-  if (to === 'COUNTDOWN') hud.reset();
+  if (to === 'COUNTDOWN') {
+    hud.reset();
+    fps.frames = 0;
+    fps.time = 0;
+  }
+  if (from === 'MENU') radio.stop();
   if (to === 'IDLE') {
     attractStart = now();
     replay = null;
@@ -266,23 +304,54 @@ function renderMenu() {
   const profile = progress().profile(name);
   const c = career();
   const junior = profile.grade !== 'aspirant';
-  game.setRescue(junior || profile.rescue);
-  parkedLivery = junior ? null : getHelicopter('rescue').livery;
+  const rescue = junior || profile.rescue;
+  game.setRescue(rescue);
+  parkedLivery = rescue ? null : getHelicopter('rescue').livery;
   game.suggest(c.suggestion);
+  // Chefens tre larm efter rekordet (missions-plan.md §4). Barn flyger uppdragen i skolhelikoptern.
+  const heli = missionHelicopter({ klass: game.player.klass, rescue });
+  const record = recordNow(profile.record, Date.now());
+  const alarms = heli && record > 0 ? offerAlarms(library.list(), heli, record, { now: Date.now(), flown: profile.missions }) : [];
+  missionPrograms = alarms.map((a) => ({ ...missionProgram(a.mission, heli), alarmText: alarmText(a), alarmParts: alarmParts(a) }));
+  const tab = rescue && heli ? 'missions' : undefined; // barn börjar i flygskolan
+  game.setAlarms(tab === 'missions' ? missionPrograms : []);
+  lastAlarm = null;
+  // Saknas ett uppdrag som passar och det finns en Claude-nyckel, bygger centralen ett nytt i bakgrunden.
+  if (heli && record > 0 && keys.claude) generateMissing(missingLevels(alarms), heli, record, name);
+  careerMenu.onTab = (t) => {
+    game.setAlarms(t === 'missions' ? missionPrograms : []);
+    lastAlarm = null;
+    if (t !== 'missions') {
+      radio.stop();
+      careerMenu.highlight(game.pick);
+    }
+  };
   const days = progress().daysThisWeek(name, Date.now());
   careerMenu.render(
     {
       name,
-      title: junior ? `${GRADES[profile.grade]} · Basen` : `${GRADES.aspirant} · Flygskolan`,
+      title: junior ? `${GRADES[profile.grade]} · Basen` : rescue ? 'Räddningspilot · Basen' : `${GRADES.aspirant} · Flygskolan`,
       logbook: `Loggbok: ${formatFlightTime(profile.flightS)} flygtid · ${
         days ? `flugit ${days} ${days === 1 ? 'dag' : 'dagar'} den här veckan` : 'ingen flygning än den här veckan'
       }`,
-      alarm: junior ? `Första larmet kommer snart: ${FIRST_ALARM}` : null,
+      alarm: heli && record > 0 ? `Centralen räknar med att du klarar ${fmtM(recordHeight(heli, record))} m i dag.` : null,
       lessons: c.lessons,
       exam: { item: EXAM, state: c.exam === 'tomorrow' ? 'retry' : c.exam },
       exercises: EXERCISES.map((item) => ({ item, stars: profile.best[item.id]?.stars ?? null })),
       suggested: c.suggestion,
       junior,
+      missions: {
+        open: Boolean(heli),
+        noRecord: Boolean(heli) && !(record > 0),
+        alarms: missionPrograms,
+        text: !heli
+          ? 'Nå Kebnekaise i så högt som möjligt eller klara uppflygningen, så får du räddningshelikoptern och uppdrag.'
+          : record > 0
+            ? 'Centralen har inga uppdrag på din nivå just nu.'
+            : NO_RECORD_TEXT,
+        livery: heli?.livery,
+      },
+      tab,
       colors: renderer.colors,
       school: getHelicopter('school').livery,
       rescue: getHelicopter('rescue').livery,
@@ -298,11 +367,15 @@ game.on('milestone', (m) => {
 
 // Händelser i övningen: motorstopp, övertagande, last och avklarade moment.
 game.on('drill', (e) => {
-  const who = game.run?.program.kind === 'exam' ? 'Examinatorn' : 'Instruktören';
+  const kind = game.run?.program.kind;
+  const who = kind === 'exam' ? 'Examinatorn' : kind === 'mission' ? 'Andrepiloten' : 'Instruktören';
+  if (e.type === 'say') radio.say(e.text);
   if (e.type === 'engineCut') ui.toast('Motorstopp!', 'Motorn startar om strax – var beredd', who);
   else if (e.type === 'engineRestart') ui.toast('Motorn går igen', 'Hämta upp!', who);
   else if (e.type === 'takeover') ui.toast(`${who} tar över`, 'Dra för att ta tillbaka kontrollen', who);
-  else if (e.type === 'loaded') ui.toast('Sandsäcken är ombord', 'Nu är helikoptern tyngre', who);
+  else if (e.type === 'loaded') {
+    ui.toast(`${e.cargo.charAt(0).toUpperCase()}${e.cargo.slice(1)} är ombord`, 'Nu är helikoptern tyngre', kind === 'mission' ? 'Radion' : who);
+  }
   // Sista momentet syns på resultatet i stället.
   else if (e.type === 'moment' && game.run?.program.moments.length > 1 && game.run.status === 'running') {
     const m = e.moment;
@@ -322,11 +395,12 @@ function recordFlight(result) {
       flightS: result.duration,
       moments: (ex?.moments ?? []).map((m) => ({ ...m, summary: describeResults(m.results) })),
       rescue: !ex && result.reason === 'ceiling', // Kebnekaise i skolhelikoptern
-      recordWkg: ex ? 0 : recordWkg(game.helicopter, result.hMax), // fri flygning sätter rekordet (missions-plan.md §3)
+      // Fri flygning och uppdrag sätter rekordet (missions-plan.md §3)
+      recordWkg: !ex || ex.kind === 'mission' ? recordWkg(game.helicopter, result.hMax) : 0,
     },
     Date.now()
   );
-  if (!ex || ex.kind === 'exercise') return out;
+  if (!ex || ex.kind === 'exercise' || ex.kind === 'mission') return out;
   const c = career();
   let next = null;
   if (ex.kind === 'lesson' && ex.status === 'passed') {
@@ -350,13 +424,18 @@ function recordFlight(result) {
 }
 
 game.on('finish', (result) => {
-  flightLogs.add({
-    ts: Date.now(),
-    title: game.log.title,
-    text: game.log.toText({ date: new Date().toLocaleString('sv-SE'), source: source?.name }),
-  });
+  if (fps.time > 1) game.log.fps = fps.frames / fps.time;
+  const meta = { date: new Date().toLocaleString('sv-SE'), source: source?.name };
+  const logEntry = flightLogs.add({ ts: Date.now(), title: game.log.title, text: game.log.toText(meta) });
   replay = result.endH > 0 ? new Replay(landingTrajectory(game.flight), cfg.dt, cfg.replayMaxS) : null;
   const extra = recordFlight(result);
+  if (result.exercise?.kind === 'mission') {
+    missionLog = { id: logEntry.id, meta, mission: game.exercise.id, name: result.name };
+    resultScreen.showMission(result, { level: LEVEL_NAMES[game.exercise.level], record: extra.record });
+    if (extra.record) renderer.celebrate();
+    radio.say(RADIO_PHRASES.rate);
+    return; // uppdrag hamnar inte på topplistan
+  }
   if (result.exercise) {
     resultScreen.showExercise(result, extra);
     if (extra.promoted) renderer.celebrate();
@@ -394,6 +473,30 @@ function rescueNote(anonymous) {
   return anonymous
     ? `${base} Skriv ditt namn nästa gång, så väntar den på dig.`
     : `${base} Nästa gång flyger du den: den är tyngre, men den har inget tak.`;
+}
+
+// "Bra uppdrag?": ett drag efter målgången är ett ja (missions-plan.md §4).
+game.on('rating', (result) => {
+  if (!missionLog) return;
+  progress().rateMission(missionLog.name, missionLog.mission, true);
+  flightLogs.update(missionLog.id, { title: game.log.title, text: game.log.toText(missionLog.meta) });
+  resultScreen.showRating(result.rating);
+  radio.say(RADIO_PHRASES.thanks);
+});
+
+/** Läser biblioteket: det sparade i webbläsaren och paketen som följer med spelet (public/packs/). */
+async function loadLibrary() {
+  library.store = await openLibraryStore();
+  try {
+    await library.load();
+  } catch {}
+  try {
+    const files = await (await fetch('packs/index.json')).json();
+    for (const file of files) await library.addPack(await (await fetch(`packs/${file}`)).json(), 'inbyggt');
+  } catch {
+    // utan nät och utan cache: bara det som är sparat i webbläsaren
+  }
+  if (game.state === 'MENU') renderMenu();
 }
 
 // --- Formulär och knappar ---------------------------------------------------------
@@ -465,6 +568,112 @@ document.getElementById('ready-cancel').addEventListener('click', (e) => {
 // Inställningar
 function openSettings() {
   ui.openSettings(cfg);
+  document.getElementById('key-claude').value = keys.claude;
+  document.getElementById('key-elevenlabs').value = keys.elevenlabs;
+  document.getElementById('key-voice').value = keys.voice;
+  showLibraryStatus();
+}
+
+// --- Uppdragsbiblioteket: export, import, nycklar, röst och Claude (missions-plan.md §7) -------
+
+/** Statusraden i inställningarna: hur mycket som finns i biblioteket och vad som pågår. */
+function showLibraryStatus(note = null) {
+  const count = (source) => [...library.sources.values()].filter((s) => s === source).length;
+  const parts = [
+    `${library.missions.size} uppdrag (${count('inbyggt')} inbyggda, ${count('importerat')} importerade, ${count('genererat')} från Claude)`,
+    `ljud till ${library.audio.size} repliker`,
+    busy,
+    note,
+  ];
+  document.getElementById('library-status').textContent = parts.filter(Boolean).join(' · ');
+}
+
+document.getElementById('pack-export').addEventListener('click', () => {
+  const pack = library.exportPack('Mitt bibliotek', Object.values(RADIO_PHRASES));
+  download(`ergcopter-uppdrag-${dateStamp()}.json`, JSON.stringify(pack), 'application/json');
+});
+document.getElementById('pack-import-btn').addEventListener('click', () => document.getElementById('pack-import').click());
+document.getElementById('pack-import').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const r = await library.addPack(await file.text(), 'importerat');
+    showLibraryStatus(`Importerade ${r.added} uppdrag och ${r.audio} repliker${r.skipped ? `, ${r.skipped} ogiltiga hoppades över` : ''}`);
+  } catch (err) {
+    showLibraryStatus(`Kunde inte importera: ${err.message}`);
+  }
+});
+document.getElementById('keys-save').addEventListener('click', () => {
+  saveKeys({
+    claude: document.getElementById('key-claude').value,
+    elevenlabs: document.getElementById('key-elevenlabs').value,
+    voice: document.getElementById('key-voice').value,
+  });
+  keys = loadKeys();
+  showLibraryStatus('Nycklarna är sparade i den här webbläsaren');
+});
+document.getElementById('voice-library').addEventListener('click', () => voiceTexts(allRadioTexts()));
+
+/** Allt radion kan läsa: de fasta fraserna och uppdragens briefingar och besked. */
+function allRadioTexts() {
+  return [...Object.values(RADIO_PHRASES), ...library.list().flatMap((m) => MissionLibrary.texts(m))];
+}
+
+/** Röst från ElevenLabs till de texter som saknar ljud, en i taget. */
+async function voiceTexts(texts) {
+  if (!keys.elevenlabs) return showLibraryStatus('Skriv in en ElevenLabs-nyckel först');
+  if (busy) return;
+  const todo = [...new Set(texts)].filter((t) => !library.audio.has(t));
+  try {
+    for (let i = 0; i < todo.length; i++) {
+      busy = `röst ${i + 1} av ${todo.length}`;
+      showLibraryStatus();
+      await library.addAudio(todo[i], await speakWithElevenLabs(keys, todo[i]));
+    }
+    busy = null;
+    showLibraryStatus(todo.length ? `Röst klar: ${todo.length} repliker` : 'Alla repliker har redan röst');
+  } catch (err) {
+    busy = null;
+    showLibraryStatus(`Rösten stannade: ${err.message}`);
+  }
+}
+
+/**
+ * Claude bygger uppdrag för nivåerna som saknar ett som passar. Varje uppdrag går igenom hela
+ * kontrollen innan det sparas; underkänns det får Claude ett försök till med felen.
+ * Varje nivå prövas en gång per deltagare och rekord, så att menyn inte ber om nya i det oändliga.
+ */
+async function generateMissing(levels, heli, record, name) {
+  const todo = levels.filter((level) => !generated.has(`${name}|${level}|${record.toFixed(2)}`));
+  if (!todo.length || busy) return;
+  todo.forEach((level) => generated.add(`${name}|${level}|${record.toFixed(2)}`));
+  let added = 0;
+  for (const level of todo) {
+    busy = `Claude bygger ett ${LEVEL_NAMES[level].toLowerCase()}t uppdrag`;
+    let errors = [];
+    try {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const avoid = library.list().map((m) => m.title);
+        const m = await askClaude(keys.claude, missionSpec(level, record, heli), { avoid, errors });
+        errors = checkMission(m, heli);
+        if (errors.length) continue;
+        await library.add(m, 'genererat');
+        added++;
+        if (keys.elevenlabs) {
+          busy = null;
+          await voiceTexts(MissionLibrary.texts(m));
+        }
+        break;
+      }
+    } catch (err) {
+      errors = [err.message];
+    }
+    if (errors.length) console.warn(`Claude: inget ${LEVEL_NAMES[level].toLowerCase()}t uppdrag`, errors);
+  }
+  busy = null;
+  // Nya larm om deltagaren fortfarande står i menyn.
+  if (added && game.state === 'MENU' && game.player?.name === name) renderMenu();
 }
 
 // Flygloggarna: uppspelning, kopiera och klistra in för analys (spec §9.1).
@@ -498,6 +707,7 @@ function applyConfig(next) {
   saveConfig(cfg);
   game.setConfig(cfg);
   preview.cfg = cfg;
+  radio.enabled = cfg.radio;
   sound.setEnabled(cfg.sound);
   sound.unlock(); // sparas med klick/tangent, så ljudet får starta direkt
   renderSoundBtn();
@@ -609,6 +819,20 @@ function frame() {
   const dt = last === null ? 0 : Math.min(0.1, t - last);
   last = t;
   game.tick(t);
+  // Radion läser larmet som ett drag tar just nu (missions-plan.md §4).
+  const alarm = game.alarmIndex;
+  if (alarm !== lastAlarm) {
+    lastAlarm = alarm;
+    if (alarm !== null) {
+      careerMenu.highlight(game.alarms[alarm]);
+      radio.say(game.alarms[alarm].alarmParts);
+    }
+  }
+  if (game.state === 'FLYING' && !game.paused) {
+    fps.frames++;
+    fps.time += t - (fps.last ?? t);
+  }
+  fps.last = t;
   // Uppspelningen av en flyglogg i helskärm täcker scenen: rita inte det som inte syns
   if (logView.coversScreen) {
     requestAnimationFrame(frame);
@@ -648,7 +872,8 @@ function frame() {
     attractRotor.step(dt, ATTRACT_LIFT);
   }
   const shownRotor = attract ? attractRotor : rotor;
-  const school = Boolean(game.exercise) && !attract;
+  // Skolan vid verkstan; uppdragen flygs bland fjällen, med topparna i landskapet.
+  const school = Boolean(game.exercise) && game.exercise.kind !== 'mission' && !attract;
   const stage = STAGE[game.state] ?? {};
   const instruments = game.state === 'COUNTDOWN' || flying;
   renderer.advance(dt, shownRotor, h, !school || rings, rings ? RING_SPEED_PX : null);
@@ -764,6 +989,7 @@ function hudTitle(run) {
   const moments = run.program.moments.length;
   const kind = run.program.kind;
   if (kind === 'exercise') return [`Övning ${EXERCISES.indexOf(run.exercise) + 1} – ${run.exercise.name}`];
+  if (kind === 'mission') return [`${LEVEL_NAMES[run.exercise.level]} räddning – ${run.exercise.name}`, `Del ${run.index + 1} av ${run.moment.steps.length}`];
   const head = kind === 'exam' ? 'Uppflygning' : `Lektion ${run.exercise.number}`;
   return [`${head} – ${run.moment.name}`, `Moment ${run.momentIndex + 1} av ${moments}`];
 }
@@ -773,7 +999,7 @@ function drillInfo(run, f, h, vy, lift) {
   const step = run.step;
   const moments = run.program.moments.length;
   const steps = run.moment.steps.length;
-  const who = run.program.kind === 'exam' ? 'Examinatorn' : 'Instruktören';
+  const who = run.program.kind === 'exam' ? 'Examinatorn' : run.program.kind === 'mission' ? 'Centralen' : 'Instruktören';
   const last = run.lastMoment;
   let note = null;
   if (last && f.t - last.endT < NOTE_S) {

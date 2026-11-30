@@ -6,7 +6,9 @@ import { ScriptedSource } from '../../shared/sources/scripted.js';
 import { ExerciseRun } from './exercise.js';
 import { Game } from './game.js';
 import { DEFAULT_CONFIG } from './config.js';
-import { PHYSICS_FIELDS } from './helicopters.js';
+import { PHYSICS_FIELDS, getHelicopter, helicopterConfig } from './helicopters.js';
+import { autopilot } from './autopilot.js';
+import { validateMission, missionLevel, missionProgram, designRecord, LENGTH_MIN, LEVEL_NAMES } from './mission.js';
 import { findProgram } from './lessons.js';
 
 const MAX_COAST_STEPS = 20 * 600; // säkerhetsgräns för uppbromsningen efter profilen
@@ -58,6 +60,7 @@ export function runExercise(cfg, bodyMass, exercise, pilot, { spm = 40, rand = (
   const run = new ExerciseRun(exercise, { rand });
   const engine = new Engine(cfg);
   const flight = new Flight(cfg, bodyMass);
+  if (exercise.startH) flight.hoverAt(exercise.startH); // uppdragen börjar i luften
   const interval = 60 / spm;
   let nextStroke = interval;
   let count = 0;
@@ -128,7 +131,12 @@ export function replayLog(log, overrides = {}) {
   game.setRescue(log.helicopter === 'rescue');
   const error = game.submitSetup({ name: log.player?.name ?? '', mass: REPLAY_MASS, klass });
   if (error) throw new Error(error);
-  const program = log.program ? findProgram(log.program.id) : null;
+  const program =
+    log.program?.kind === 'mission' && log.mission
+      ? missionProgram(log.mission, game.ownHelicopter)
+      : log.program
+        ? findProgram(log.program.id)
+        : null;
   if (log.program && !program) throw new Error(`Okänd övning i loggen: ${log.program.id}`);
   game.choose(program);
   game.startCountdown();
@@ -149,4 +157,47 @@ export function replayLog(log, overrides = {}) {
     else game.tick((t += half));
   }
   return game;
+}
+
+/** Provflygningen tar i lite mer än rekordet: det är försiktigt, eftersom ett pass på 8 min inte når taket. */
+export const TEST_POWER = 1.1;
+
+/**
+ * Provflygning headless (missions-plan.md §5): autopiloten flyger uppdraget med effekten
+ * begränsad till rekordet (gånger TEST_POWER). Kommer den inte fram går uppdraget inte att klara.
+ * @param {object} m     uppdraget (mission.js)
+ * @param {object} heli  helikoptern
+ * @param {{ mass?: number, recordWkg?: number }} [opts]  standard: rekordet där uppdraget ligger mitt på sin nivå
+ * @returns {{ ok: boolean, durationS: number, failReason: string|null }}
+ */
+export function testFlight(m, heli, { mass = 80, recordWkg = designRecord(m, heli) } = {}) {
+  const cfg = helicopterConfig(DEFAULT_CONFIG, { ...heli, ceiling: 0 });
+  const cap = recordWkg * mass * TEST_POWER;
+  const pilot = autopilot();
+  const run = runExercise(cfg, mass, missionProgram(m, heli), (state) => {
+    const p = pilot(state);
+    return p === null ? null : Math.min(p, cap);
+  });
+  return { ok: run.status === 'passed', durationS: run.durationS, failReason: run.failReason };
+}
+
+/**
+ * Hela kontrollen av ett uppdrag (missions-plan.md §5): formatet, nivån vid sitt eget rekord,
+ * provflygningen och längden. Räddningshelikoptern som standard.
+ * @returns {string[]} fel, tom lista om uppdraget är godkänt
+ */
+export function checkMission(m, heli = getHelicopter('rescue')) {
+  const errors = validateMission(m);
+  if (errors.length) return errors;
+  const record = designRecord(m, heli);
+  const { level } = missionLevel(m, heli, record);
+  if (level !== m.level) errors.push(`nivån blir ${level ? LEVEL_NAMES[level].toLowerCase() : 'ingen'}, inte ${LEVEL_NAMES[m.level].toLowerCase()}`);
+  const flight = testFlight(m, heli, { recordWkg: record });
+  if (!flight.ok) errors.push(`provflygningen kom inte fram: ${flight.failReason}`);
+  else {
+    const [lo, hi] = LENGTH_MIN[m.level];
+    const min = flight.durationS / 60;
+    if (min < lo || min > hi) errors.push(`längden ${min.toFixed(1)} min, ska vara ${lo}–${hi} min`);
+  }
+  return errors;
 }

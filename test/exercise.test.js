@@ -7,6 +7,7 @@ import { getHelicopter, helicopterConfig, KEBNEKAISE_M } from '../public/game/co
 import { LESSONS, EXAM } from '../public/game/core/lessons.js';
 import { runExercise } from '../public/game/core/sim.js';
 import { autopilot } from '../public/game/core/autopilot.js';
+import { ELEVATOR, FOLLOW, RINGS, ENGINE_EXAM_MOMENT } from './fixtures.js';
 
 const school = helicopterConfig(DEFAULT_CONFIG, getHelicopter('school'));
 
@@ -187,7 +188,7 @@ test('fritt fall: att släppa för lågt räknas inte', () => {
 });
 
 test('hissen: tre hämtningar i rad', () => {
-  const run = runExercise(school, 80, getExercise('elevator'), autopilot());
+  const run = runExercise(school, 80, ELEVATOR, autopilot());
   assert.equal(run.status, 'passed', run.failReason);
   assert.equal(run.step.catches.length, 3);
 });
@@ -202,7 +203,8 @@ test('sen hämtning: lägre gräns och mindre utrymme än fritt fall', () => {
 test('motorstopp: dragen gör ingenting medan motorn står, och uppflygningen underkänner ett övertagande', () => {
   let offSeen = false;
   const pilot = autopilot();
-  const run = runExercise(school, 80, EXAM, (s) => {
+  const exam = { ...EXAM, moments: [EXAM.moments[0], ENGINE_EXAM_MOMENT] };
+  const run = runExercise(school, 80, exam, (s) => {
     if (s.run.engineOff) offSeen = true;
     if (s.step.type === 'engineout' && s.step.phase === 'restart') return null; // hämtar aldrig upp
     return pilot(s);
@@ -212,7 +214,7 @@ test('motorstopp: dragen gör ingenting medan motorn står, och uppflygningen un
   assert.equal(engine.status, 'failed');
   assert.match(engine.failReason, /instruktören fick ta över/);
   assert.equal(run.status, 'failed');
-  assert.ok(run.moments.length === EXAM.moments.length, 'uppflygningen fortsätter till sista momentet');
+  assert.ok(run.moments.length === exam.moments.length, 'uppflygningen fortsätter till sista momentet');
 });
 
 test('sandsäcken gör helikoptern tyngre tills momentet är slut', () => {
@@ -225,15 +227,15 @@ test('sandsäcken gör helikoptern tyngre tills momentet är slut', () => {
 });
 
 test('följ instruktören och ringbanan klaras av autopiloten', () => {
-  for (const id of ['follow', 'rings']) {
-    const run = runExercise(school, 80, getExercise(id), autopilot());
-    assert.equal(run.status, 'passed', `${id}: ${run.failReason}`);
+  for (const ex of [FOLLOW, RINGS]) {
+    const run = runExercise(school, 80, ex, autopilot());
+    assert.equal(run.status, 'passed', `${ex.id}: ${run.failReason}`);
   }
 });
 
 test('ringbanan: missar man ringarna blir det underkänt', () => {
   const pilot = autopilot();
-  const run = runExercise(school, 80, getExercise('rings'), (s) => (s.step.type === 'rings' ? s.flight.requiredPower(130) : pilot(s)));
+  const run = runExercise(school, 80, RINGS, (s) => (s.step.type === 'rings' ? s.flight.requiredPower(130) : pilot(s)));
   assert.equal(run.status, 'failed');
   assert.match(run.failReason, /ringar \(minst 7\)/);
 });
@@ -242,7 +244,7 @@ test('lektion: momenten flygs i följd och ett misslyckat moment stoppar inte le
   const pilot = autopilot();
   const run = runExercise(school, 80, LESSONS[0], (s) => (s.run.moment.id === 'first-lift' ? null : pilot(s)));
   assert.equal(run.status, 'passed', 'lektionen är genomförd');
-  assert.deepEqual(run.moments.map((x) => [x.id, x.status]), [['first-lift', 'failed'], ['hover', 'passed']]);
+  assert.deepEqual(run.moments.map((x) => [x.id, x.status]), [['first-lift', 'failed'], ['hover', 'passed'], ['stairs', 'passed']]);
   assert.equal(run.moments[0].stars, 0);
 });
 

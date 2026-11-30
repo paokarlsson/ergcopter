@@ -4,6 +4,7 @@ import { DEFAULT_CONFIG } from '../public/game/core/config.js';
 import { Game, STROKE_GRACE_S } from '../public/game/core/game.js';
 import { getExercise } from '../public/game/core/exercise.js';
 import { Progress } from '../public/game/core/progress.js';
+import { ENGINE } from './fixtures.js';
 
 /** Deltagare på 80 kg i MENU, med kontrollerad klocka. */
 function inMenu() {
@@ -235,13 +236,13 @@ test('karriären: en ny lektion per dag och ett försök på uppflygningen per d
   const p = new Progress(null);
   const today = '2026-09-28';
   let c = careerState(p.profile('Kim'), today);
-  assert.deepEqual(c.lessons.map((l) => l.state), ['next', 'later', 'later', 'later']);
+  assert.deepEqual(c.lessons.map((l) => l.state), ['next', 'later', 'later']);
   assert.equal(c.suggestion, LESSONS[0]);
   assert.equal(c.exam, 'open', 'lektionerna är valfria');
 
   p.record('Kim', flown('lesson', 'lesson-1', [['first-lift', 3]]), MON);
   c = careerState(p.profile('Kim'), today);
-  assert.deepEqual(c.lessons.map((l) => l.state), ['done', 'tomorrow', 'later', 'later']);
+  assert.deepEqual(c.lessons.map((l) => l.state), ['done', 'tomorrow', 'later']);
   assert.equal(c.suggestion.id, 'hover', 'i väntan på nästa lektion: en övning som inte är godkänd');
   assert.equal(careerState(p.profile('Kim'), today, { lessonPerDay: false }).lessons[1].state, 'next');
   assert.equal(careerState(p.profile('Kim'), '2026-09-29').suggestion, LESSONS[1]);
@@ -281,7 +282,7 @@ test('lektion och uppflygning flygs med skolhelikoptern, fri flygning med den eg
 test('motorstopp i spelet: dragen räknas inte och effekten är noll', () => {
   const { game, clock } = inMenu();
   game.rand = () => 0;
-  game.choose(getExercise('engine'));
+  game.choose(ENGINE);
   takeOff(game, clock);
   const hold = (f) => f.requiredPower(400) + f.P0 * Math.max(-0.3, Math.min(0.3, (400 - f.h) / 120));
   const events = [];

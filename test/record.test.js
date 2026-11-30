@@ -51,3 +51,15 @@ test('profilen sparar rekordet från fri flygning och säger när det blev nytt'
   assert.equal(p.record('Kim', { kind: 'exercise', id: 'hover', flightS: 60 }, T0).record, false, 'övningar sätter inget rekord');
   assert.equal(p.profile('Kim').record.wkg, 1.5);
 });
+
+test('profilen minns uppdragen: när de flögs och svaret på "Bra uppdrag?", utan stjärnor', () => {
+  const p = new Progress(null);
+  const moments = [{ id: 'sylarna', name: 'Sylarna', status: 'passed', stars: 3, score: 0, summary: '' }];
+  p.record('Kim', { kind: 'mission', id: 'sylarna', status: 'passed', flightS: 600, moments, recordWkg: 1.4 }, T0);
+  p.rateMission('Kim', 'sylarna', true);
+  const prof = p.profile('Kim');
+  assert.deepEqual(prof.missions.sylarna, { ts: T0, rating: true });
+  assert.equal(prof.passed.has('sylarna'), false, 'uppdrag är inga övningar');
+  assert.deepEqual(prof.best, {});
+  assert.equal(prof.record.wkg, 1.4, 'uppdrag kan sätta rekordet');
+});

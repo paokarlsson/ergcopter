@@ -2,7 +2,7 @@
 
 En utbyggnad av helikopterspelet (se `spec.md`). Man börjar som aspirant i fjällräddningen, övar moment med en skolhelikopter och får med tiden skarpa räddningsuppdrag. Man väljer alltid själv om man tar ett uppdrag eller en övning.
 
-Status: aspirantens flygskola går att spela: 13 övningar, 4 lektioner och uppflygningen, med profil, loggbok och räddningshelikoptern som belöning. Skarpa uppdrag återstår (se §8).
+Status: flygskolan går att spela (6 övningar, 3 lektioner och uppflygningen) med profil, loggbok och räddningshelikoptern som belöning, och räddningsuppdragen är byggda enligt `missions-plan.md`.
 
 ## 1. Grundidé
 
@@ -44,7 +44,9 @@ Uppdrag bedöms därför på precision, säkerhet och beslut, inte på hur högt
 
 ## 3. Aspirant: flygskolan vid verkstan
 
-Aspiranten är inte betrodd med skarpa räddningar. Hen övar momenten, flyger lektioner och gör till sist uppflygningen. Allt flygs med skolhelikoptern rakt upp och ned vid verkstan, utan framåtfart: landskapet står still, verkstan syns hela tiden och man landar på plattan man lyfte från. Inga fjälltoppar skickas in. Undantaget är ringbanan, som rullar framåt i jämn fart.
+Aspiranten är inte betrodd med skarpa räddningar. Hen övar momenten, flyger lektioner och gör till sist uppflygningen. Allt flygs med skolhelikoptern rakt upp och ned vid verkstan, utan framåtfart: landskapet står still och verkstan syns hela tiden. Inga fjälltoppar skickas in.
+
+Skolan är krympt till det uppdragen använder (`missions-plan.md` §8): lyfta och ta sig över pass, fall och fånga, och vinschen.
 
 Spelet pratar flygning, inte träning. Ord som intervaller eller uppvärmning förekommer inte i gränssnittet.
 
@@ -57,18 +59,13 @@ Alla övningar är alltid öppna. Varje godkänd övning får 1–3 stjärnor f�
 | first-lift | Första lyftet | Ovanför 50 m i 10 s |
 | hover | Hovring | Ovanför 300 m i 30 s |
 | stairs | Trappan | Ovanför 100, 200, 300 och 400 m, 12 s på varje |
-| altitude | Höjdflygning | Ovanför 1 000 m i 15 s |
 | freefall | Fritt fall | Släpp på 1 000 m, hämta upp under 650 m men före 450 m |
-| elevator | Hissen | Tre fall i rad: släpp på 700 m, hämta upp mellan 500 och 330 m |
 | late-catch | Sen hämtning | Släpp på 800 m, vänta till 400 m, hämta upp före 280 m |
 | sandbag | Sandsäcken | Hovra på 150 m ±40 m medan vinschen går, sedan ovanför 120 m i 15 s med lasten (sandsäck på 25 kg) |
-| engine | Motorstopp | Hovra på 400 m ±50 m; motorn stannar efter 4–12 s, startar 100 m lägre; hämta upp före 180 m |
-| follow | Följ instruktören | Håll dig i nivå (±25 m) med instruktörens helikopter i 80 s, minst 60 % av tiden |
-| clouds | Molnflygning | I moln: ovanför 350 m i 30 s med bara höjdmätaren |
-| patrol | Patrull | Mellan 400 och 500 m i sammanlagt 2 minuter |
-| rings | Ringbanan | Flyg genom minst 7 av 10 ringar |
 
-Stjärnorna bygger på hur nära linjen man ligger (medelhöjden över linjen som andel av 100 m), medelavvikelsen i hovringsbandet, hur djupt under hämtgränsen man hämtar upp (andel av utrymmet ned till golvet), andelen tid i nivå med instruktören och antalet ringar. En övning får stjärnorna från sitt svagaste moment.
+Strukna: Höjdflygning, Hissen, Motorstopp, Följ instruktören, Molnflygning, Patrull och Ringbanan. Stegtyperna för motorstopp, följ instruktören, ringar och moln finns kvar i övningsmotorn (testas med `test/fixtures.js`), men ingen övning använder dem.
+
+Stjärnorna bygger på hur nära linjen man ligger (medelhöjden över linjen som andel av 100 m), medelavvikelsen i hovringsbandet och hur djupt under hämtgränsen man hämtar upp (andel av utrymmet ned till golvet). En övning får stjärnorna från sitt svagaste moment.
 
 ### Hovring: ovanför en linje i stället för i ett band
 
@@ -76,7 +73,7 @@ Att hovra i ett smalt band visade sig vara för svårt med ergen. Stadig stignin
 
 - Klockan går bara när man är ovanför linjen. Under den står den still men börjar inte om, så ett snedsteg kostar bara tid.
 - Det blir ett jämnt tröskelpass: man ligger strax över behovet. Att ligga högt kostar mer effekt, eftersom behovet växer med höjden, och ger färre stjärnor (tre stjärnor i snitt högst 40 m över linjen, två högst 70 m).
-- Där ett band behövs (vinschen, motorstoppet, patrullen) är det brett, och tiden räknas sammanlagt.
+- Där ett band behövs (vinschen) är det brett, och tiden räknas sammanlagt.
 - Övningarna bygger mest på det ergen är bra på: stig, släpp och hämta upp. Det blir intervaller i flygspråk.
 
 ### Lektioner
@@ -85,10 +82,9 @@ Lektionerna sätter ihop övningar till ett längre pass i samma flygning (`core
 
 | Lektion | Moment | Teaser efteråt |
 |---|---|---|
-| 1 Första lektionen | Första lyftet, Hovring | Trappan, följ instruktören och 1 000 m |
-| 2 Höjd | Trappan, Följ instruktören, Höjdflygning | Fritt fall |
-| 3 Fritt fall | Fritt fall, Hissen, Sen hämtning | Sandsäcken och motorstopp |
-| 4 Last och nödläge | Sandsäcken, Motorstopp, Molnflygning, Ringbanan | Uppflygningen väntar |
+| 1 Lyft och pass | Första lyftet, Hovring, Trappan | Fall och fånga |
+| 2 Fall och fånga | Fritt fall, Sen hämtning | Vinschen |
+| 3 Vinschen | Sandsäcken | Uppflygningen väntar |
 
 ### Det som får en att komma tillbaka
 
@@ -130,13 +126,13 @@ Uppflygningen är obligatorisk för att bli junior. Den är tre moment i ett pas
 |---|---|
 | Lyft och hovring | Ovanför 150 m i 20 s |
 | Fritt fall | Släpp på 800 m, hämta upp under 550 m men före 400 m |
-| Motorstopp | Hovra på 450 m ±50 m; hämta upp före 230 m när motorn startar igen |
+| Vinschen | Hovra kring 200 m ±50 m medan vinschen hämtar sandsäcken, sedan ovanför 150 m i 15 s med lasten |
 
 - Uppflygningen är öppen från början. Hämtningarna kräver att man övat.
 - Landningen är struken, som allt annat som handlar om att landa mjukt (§3.1).
 - Precisionshovringen (250 m ±15 m) är struken: den mätte mest hur exakt ergen går att dosera.
 - Underkänd: protokollet visar vad som brast, och med `lessonPerDay` görs omprovet nästa dag.
-- Godkänd: certifikat med namn och datum, konfetti, graden junior och den lätta räddningshelikoptern i fri flygning. Menyn visar första larmet (Suljätten, 845 m) som kommer med uppdragen.
+- Godkänd: certifikat med namn och datum, konfetti, graden junior och den lätta räddningshelikoptern i fri flygning och uppdragen.
 
 ## 4. Helikoptrar
 

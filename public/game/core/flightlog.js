@@ -62,7 +62,8 @@ export class FlightLog {
    * @param {object} info
    * @param {object} info.cfg           passets konfiguration, med helikopterns parametrar
    * @param {number} info.P0            lyfteffekten utan last (W): enheten för all effekt i loggen
-   * @param {{kind, id, name}|null} info.program  övning, lektion eller uppflygning; null = fri flygning
+   * @param {{kind, id, name, level?, mission?}|null} info.program  övning, lektion, uppflygning eller uppdrag
+   *   (med nivån och uppdragets data, så att det går att spela upp); null = fri flygning
    * @param {string|null} info.helicopter  helikopterns id, null = standard
    * @param {{name, klass}} info.player
    * @param {boolean} info.showRaw      råa watt påslaget: då tas P0 i watt med
@@ -71,6 +72,7 @@ export class FlightLog {
     this.cfg = cfg;
     this.P0 = P0;
     this.program = program;
+    this.fps = null; // bildfrekvensen i snitt, sätts utanför core/ (missions-plan.md §9)
     this.helicopter = helicopter;
     this.player = player;
     this.showRaw = showRaw;
@@ -237,6 +239,10 @@ export class FlightLog {
     head('pilot', [this.player.name, this.player.klass].filter(Boolean).join(' · '));
     head('flygning', p ? `${p.kind} ${p.id} (${p.name})` : 'free (Fri flygning)');
     head('helikopter', this.helicopter ?? 'standard');
+    head('nivå', p?.level ?? null);
+    head('betyg', p?.kind === 'mission' && this.result ? (this.result.rating ? 'bra uppdrag' : 'inget svar') : null);
+    head('bildfrekvens', this.fps ? `${Math.round(this.fps)} bilder/s` : null);
+    head('uppdrag', p?.mission ? JSON.stringify(p.mission) : null);
     head('fysik', pairs(PHYSICS_KEYS));
     head('spel', pairs(GAME_KEYS));
     head('effekt', 'p och P i % av lyfteffekten P0 utan last; 100 % håller helikoptern svävande vid havsnivån');
@@ -443,8 +449,13 @@ export function parseLog(text) {
   const pilot = header.pilot ?? '';
   const dot = pilot.lastIndexOf(' · ');
   const [endT, reason] = (header.slut ?? '').split(/\s+/);
+  let mission = null;
+  try {
+    mission = header.uppdrag ? JSON.parse(header.uppdrag) : null;
+  } catch {}
   Object.assign(log, {
     program: kind === 'free' ? null : { kind, id },
+    mission,
     helicopter: !header.helikopter || header.helikopter === 'standard' ? null : header.helikopter,
     player: dot < 0 ? { name: pilot, klass: '' } : { name: pilot.slice(0, dot), klass: pilot.slice(dot + 3) },
     cfg: pairs(header.fysik),
@@ -516,6 +527,14 @@ export class FlightLogStore {
 
   get(id) {
     return this.logs.find((x) => x.id === id) ?? null;
+  }
+
+  /** Byter texten i en sparad logg, t.ex. när svaret på "Bra uppdrag?" kommer efter målgången. */
+  update(id, { title, text }) {
+    const entry = this.get(id);
+    if (!entry) return;
+    Object.assign(entry, { title: title ?? entry.title, text: text ?? entry.text });
+    this.#save();
   }
 
   clear() {

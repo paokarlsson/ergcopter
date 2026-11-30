@@ -1,0 +1,2402 @@
+{
+  "format": "ergcopter-uppdragspaket",
+  "version": 1,
+  "name": "Grundpaketet",
+  "missions": [
+    {
+      "id": "isflak-hard-115",
+      "level": "hard",
+      "title": "Isfiskare på drift utanför Sundsvall",
+      "briefing": "Ett isflak med tre isfiskare har lossnat utanför Sundsvall och driver ut mot öppet vatten.",
+      "area": "Isen utanför Sundsvall",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Isen utanför Sundsvall",
+          "floor": 100,
+          "holdS": 20,
+          "say": "Vi lyfter. Flaket driver fort i vinden."
+        },
+        {
+          "type": "pass",
+          "name": "Höjden över isen utanför Sundsvall",
+          "floor": 585,
+          "holdS": 25
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 610,
+          "gate": 220,
+          "floor": 100
+        },
+        {
+          "type": "valley",
+          "name": "Dalen bortom passet",
+          "floor": 100,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Höjden över isen utanför Sundsvall, andra gången",
+          "floor": 585,
+          "holdS": 25,
+          "say": "Ett pass till. Ovädret tätnar."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 610,
+          "gate": 220,
+          "floor": 100
+        },
+        {
+          "type": "valley",
+          "name": "Sista dalen",
+          "floor": 100,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Höjden över isen utanför Sundsvall, tredje gången",
+          "floor": 585,
+          "holdS": 25,
+          "say": "Sista passet. Sedan är vi framme."
+        },
+        {
+          "type": "winch",
+          "name": "Isflaket",
+          "at": 60,
+          "holdS": 25,
+          "say": "Vinschen går. En i taget nu."
+        },
+        {
+          "type": "home",
+          "name": "Sundsvalls sjukhus",
+          "floor": 60,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "kajak-easy-125",
+      "level": "easy",
+      "title": "Kajakpaddlare saknas vid Höga kusten",
+      "briefing": "En kajakpaddlare har inte kommit i land vid Höga kusten. Vågorna växer och vattnet är iskallt.",
+      "area": "Havet vid Höga kusten",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Havet vid Höga kusten",
+          "floor": 100,
+          "holdS": 60,
+          "say": "Vi söker längs kusten norrut."
+        },
+        {
+          "type": "pass",
+          "name": "Höjden över havet vid Höga kusten",
+          "floor": 395,
+          "holdS": 40
+        },
+        {
+          "type": "winch",
+          "name": "Kajaken i vågorna",
+          "at": 60,
+          "holdS": 25,
+          "say": "Vi ser honom. Vinschen går, håll höjden."
+        },
+        {
+          "type": "home",
+          "name": "Sundsvalls sjukhus",
+          "floor": 60,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "lavin-stor-mittaklappen-medium-125",
+      "level": "medium",
+      "title": "Lavin vid Stor-Mittåkläppen",
+      "briefing": "Lavin vid Stor-Mittåkläppen. Kamraterna har grävt fram en skadad, och fler laviner kan gå när som helst.",
+      "area": "Stor-Mittåkläppen, Härjedalen",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Stor-Mittåkläppen",
+          "floor": 580,
+          "holdS": 45,
+          "say": "Lavinfara i hela området. Vi flyger högt."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Stor-Mittåkläppen",
+          "peak": "Stor-Mittåkläppen",
+          "floor": 1155,
+          "holdS": 40,
+          "say": "Håll höjden över passet, sluttningen är laddad."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 1180,
+          "gate": 700,
+          "floor": 580
+        },
+        {
+          "type": "winch",
+          "name": "Lavinkäglan",
+          "at": 540,
+          "holdS": 25,
+          "say": "Vinschen går. Snabbt men lugnt."
+        },
+        {
+          "type": "home",
+          "name": "Östersunds sjukhus",
+          "floor": 370,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "skoter-stor-mittaklappen-hard-125",
+      "level": "hard",
+      "title": "Skoteråkare fastklämd vid Stor-Mittåkläppen",
+      "briefing": "En skoteråkare sitter fastklämd under sin skoter vid Stor-Mittåkläppen. Hon är nedkyld och kan inte röra benen.",
+      "area": "Stor-Mittåkläppen, Härjedalen",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Stor-Mittåkläppen",
+          "floor": 580,
+          "holdS": 20,
+          "say": "Vi lyfter mot fjället. Kallt i dag."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Stor-Mittåkläppen",
+          "peak": "Stor-Mittåkläppen",
+          "floor": 1155,
+          "holdS": 25,
+          "say": "Över passet. Leden ligger i nästa dal."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 1180,
+          "gate": 700,
+          "floor": 580
+        },
+        {
+          "type": "valley",
+          "name": "Dalen bortom passet",
+          "floor": 580,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Stor-Mittåkläppen, andra gången",
+          "peak": "Stor-Mittåkläppen",
+          "floor": 1155,
+          "holdS": 25,
+          "say": "Ett pass till. Ovädret tätnar."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 1180,
+          "gate": 700,
+          "floor": 580
+        },
+        {
+          "type": "valley",
+          "name": "Sista dalen",
+          "floor": 580,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Stor-Mittåkläppen, tredje gången",
+          "peak": "Stor-Mittåkläppen",
+          "floor": 1155,
+          "holdS": 25,
+          "say": "Sista passet. Sedan är vi framme."
+        },
+        {
+          "type": "winch",
+          "name": "Skoterleden vid Stor-Mittåkläppen",
+          "at": 540,
+          "holdS": 25,
+          "say": "Vinschen går. Vi har henne."
+        },
+        {
+          "type": "home",
+          "name": "Östersunds sjukhus",
+          "floor": 370,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "lavin-mullfjallet-easy-135",
+      "level": "easy",
+      "title": "Lavin vid Mullfjället",
+      "briefing": "Lavin vid Mullfjället. Kamraterna har grävt fram en skadad, och fler laviner kan gå när som helst.",
+      "area": "Mullfjället, Jämtland",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Mullfjället",
+          "floor": 510,
+          "holdS": 60,
+          "say": "Lavinfara i hela området. Vi flyger högt."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Mullfjället",
+          "peak": "Mullfjället",
+          "floor": 925,
+          "holdS": 40,
+          "say": "Håll höjden över passet, sluttningen är laddad."
+        },
+        {
+          "type": "winch",
+          "name": "Lavinkäglan",
+          "at": 470,
+          "holdS": 25,
+          "say": "Vinschen går. Snabbt men lugnt."
+        },
+        {
+          "type": "home",
+          "name": "Östersunds sjukhus",
+          "floor": 370,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "skoter-storsylen-medium-135",
+      "level": "medium",
+      "title": "Skoteråkare fastklämd vid Storsylen",
+      "briefing": "En skoteråkare sitter fastklämd under sin skoter vid Storsylen. Hon är nedkyld och kan inte röra benen.",
+      "area": "Storsylen, Sylarna, toppen i Norge",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Storsylen",
+          "floor": 800,
+          "holdS": 45,
+          "say": "Vi lyfter mot fjället. Kallt i dag."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Storsylen",
+          "peak": "Storsylen",
+          "floor": 1665,
+          "holdS": 40,
+          "say": "Över passet. Leden ligger i nästa dal."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 1690,
+          "gate": 920,
+          "floor": 800
+        },
+        {
+          "type": "winch",
+          "name": "Skoterleden vid Storsylen",
+          "at": 760,
+          "holdS": 25,
+          "say": "Vinschen går. Vi har henne."
+        },
+        {
+          "type": "home",
+          "name": "Östersunds sjukhus",
+          "floor": 370,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "klattrare-storsylen-hard-135",
+      "level": "hard",
+      "title": "Klättrare i nöd på Storsylen",
+      "briefing": "En klättrare har fallit och hänger i repet på Storsylen. Kamraten håller honom men orkar inte länge till.",
+      "area": "Storsylen, Sylarna, toppen i Norge",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Storsylen",
+          "floor": 800,
+          "holdS": 20,
+          "say": "Vi lyfter. Väggen ligger i skugga."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Storsylen",
+          "peak": "Storsylen",
+          "floor": 1665,
+          "holdS": 25,
+          "say": "Över passet. Väggen syns framför oss."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 1690,
+          "gate": 920,
+          "floor": 800
+        },
+        {
+          "type": "valley",
+          "name": "Dalen bortom passet",
+          "floor": 800,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Storsylen, andra gången",
+          "peak": "Storsylen",
+          "floor": 1665,
+          "holdS": 25,
+          "say": "Ett pass till. Ovädret tätnar."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 1690,
+          "gate": 920,
+          "floor": 800
+        },
+        {
+          "type": "valley",
+          "name": "Sista dalen",
+          "floor": 800,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Storsylen, tredje gången",
+          "peak": "Storsylen",
+          "floor": 1665,
+          "holdS": 25,
+          "say": "Sista passet. Sedan är vi framme."
+        },
+        {
+          "type": "winch",
+          "name": "Väggen på Storsylen",
+          "at": 760,
+          "holdS": 25,
+          "say": "Nära väggen nu. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Östersunds sjukhus",
+          "floor": 370,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "skoter-ostra-bunnerstoten-easy-145",
+      "level": "easy",
+      "title": "Skoteråkare fastklämd vid Östra Bunnerstöten",
+      "briefing": "En skoteråkare sitter fastklämd under sin skoter vid Östra Bunnerstöten. Hon är nedkyld och kan inte röra benen.",
+      "area": "Östra Bunnerstöten, Jämtland",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Östra Bunnerstöten",
+          "floor": 700,
+          "holdS": 60,
+          "say": "Vi lyfter mot fjället. Kallt i dag."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Östra Bunnerstöten",
+          "peak": "Östra Bunnerstöten",
+          "floor": 1405,
+          "holdS": 40,
+          "say": "Över passet. Leden ligger i nästa dal."
+        },
+        {
+          "type": "winch",
+          "name": "Skoterleden vid Östra Bunnerstöten",
+          "at": 660,
+          "holdS": 25,
+          "say": "Vinschen går. Vi har henne."
+        },
+        {
+          "type": "home",
+          "name": "Östersunds sjukhus",
+          "floor": 370,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "klattrare-snohetta-medium-145",
+      "level": "medium",
+      "title": "Klättrare i nöd på Snøhetta",
+      "briefing": "En klättrare har fallit och hänger i repet på Snøhetta. Kamraten håller honom men orkar inte länge till.",
+      "area": "Snøhetta, Norge",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Snøhetta",
+          "floor": 1010,
+          "holdS": 45,
+          "say": "Vi lyfter. Väggen ligger i skugga."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Snøhetta",
+          "peak": "Snøhetta",
+          "floor": 2145,
+          "holdS": 40,
+          "say": "Över passet. Väggen syns framför oss."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 2170,
+          "gate": 1130,
+          "floor": 1010
+        },
+        {
+          "type": "winch",
+          "name": "Väggen på Snøhetta",
+          "at": 970,
+          "holdS": 25,
+          "say": "Nära väggen nu. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Snøhetta",
+          "floor": 970,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "hjarta-snohetta-hard-145",
+      "level": "hard",
+      "title": "Hjärtstopp i stugan vid Snøhetta",
+      "briefing": "En man har fått hjärtstopp i stugan vid Snøhetta. De ger hjärt- och lungräddning och väntar på oss.",
+      "area": "Snøhetta, Norge",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Snøhetta",
+          "floor": 1010,
+          "holdS": 20,
+          "say": "Bråttom nu. Vi tar raka vägen över passet."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Snøhetta",
+          "peak": "Snøhetta",
+          "floor": 2145,
+          "holdS": 25,
+          "say": "Över passet. Stugan ligger i nästa dal."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 2170,
+          "gate": 1130,
+          "floor": 1010
+        },
+        {
+          "type": "valley",
+          "name": "Dalen bortom passet",
+          "floor": 1010,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Snøhetta, andra gången",
+          "peak": "Snøhetta",
+          "floor": 2145,
+          "holdS": 25,
+          "say": "Ett pass till. Ovädret tätnar."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 2170,
+          "gate": 1130,
+          "floor": 1010
+        },
+        {
+          "type": "valley",
+          "name": "Sista dalen",
+          "floor": 1010,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Snøhetta, tredje gången",
+          "peak": "Snøhetta",
+          "floor": 2145,
+          "holdS": 25,
+          "say": "Sista passet. Sedan är vi framme."
+        },
+        {
+          "type": "winch",
+          "name": "Stugan vid Snøhetta",
+          "at": 970,
+          "holdS": 25,
+          "say": "Vinschen går. Läkaren är redo."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Snøhetta",
+          "floor": 970,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "klattrare-kebnekaise-easy-155",
+      "level": "easy",
+      "title": "Klättrare i nöd på Kebnekaise",
+      "briefing": "En klättrare har fallit och hänger i repet på Kebnekaise. Kamraten håller honom men orkar inte länge till.",
+      "area": "Kebnekaise, Sveriges högsta",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Kebnekaise",
+          "floor": 940,
+          "holdS": 60,
+          "say": "Vi lyfter. Väggen ligger i skugga."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Kebnekaise",
+          "peak": "Kebnekaise",
+          "floor": 1845,
+          "holdS": 40,
+          "say": "Över passet. Väggen syns framför oss."
+        },
+        {
+          "type": "winch",
+          "name": "Väggen på Kebnekaise",
+          "at": 900,
+          "holdS": 25,
+          "say": "Nära väggen nu. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Kiruna sjukhus",
+          "floor": 590,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "skidakare-zugspitze-medium-155",
+      "level": "medium",
+      "title": "Skadad skidåkare vid Zugspitze",
+      "briefing": "Skadad skidåkare vid Zugspitze. Benet är brutet och ovädret är på väg in.",
+      "area": "Zugspitze, Tyskland",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Zugspitze",
+          "floor": 1280,
+          "holdS": 45,
+          "say": "Vi lyfter. Ovädret kommer från väster."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Zugspitze",
+          "peak": "Zugspitze",
+          "floor": 2585,
+          "holdS": 40,
+          "say": "Över passet nu. Det blåser upp."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 2610,
+          "gate": 1470,
+          "floor": 1280
+        },
+        {
+          "type": "winch",
+          "name": "Olycksplatsen vid Zugspitze",
+          "at": 1240,
+          "holdS": 25,
+          "say": "Vinschen går. Lugnt, vi har honom snart."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Zugspitze",
+          "floor": 1240,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "vandrare-zugspitze-hard-155",
+      "level": "hard",
+      "title": "Vilsen vandrare under Zugspitze",
+      "briefing": "En vandrare har gått vilse i dimman under Zugspitze. Telefonen har nästan inget batteri kvar.",
+      "area": "Zugspitze, Tyskland",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Zugspitze",
+          "floor": 1280,
+          "holdS": 20,
+          "say": "Dimman ligger tät i dalen. Vi går över passet."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Zugspitze",
+          "peak": "Zugspitze",
+          "floor": 2585,
+          "holdS": 25,
+          "say": "Passet ligger strax under oss."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 2610,
+          "gate": 1470,
+          "floor": 1280
+        },
+        {
+          "type": "valley",
+          "name": "Dalen bortom passet",
+          "floor": 1280,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Zugspitze, andra gången",
+          "peak": "Zugspitze",
+          "floor": 2585,
+          "holdS": 25,
+          "say": "Ett pass till. Ovädret tätnar."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 2610,
+          "gate": 1470,
+          "floor": 1280
+        },
+        {
+          "type": "valley",
+          "name": "Sista dalen",
+          "floor": 1280,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Zugspitze, tredje gången",
+          "peak": "Zugspitze",
+          "floor": 2585,
+          "holdS": 25,
+          "say": "Sista passet. Sedan är vi framme."
+        },
+        {
+          "type": "winch",
+          "name": "Leden under Zugspitze",
+          "at": 1240,
+          "holdS": 25,
+          "say": "Där är hon. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Zugspitze",
+          "floor": 1240,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "skidakare-zugspitze-easy-170",
+      "level": "easy",
+      "title": "Skadad skidåkare vid Zugspitze",
+      "briefing": "Skadad skidåkare vid Zugspitze. Benet är brutet och ovädret är på väg in.",
+      "area": "Zugspitze, Tyskland",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Zugspitze",
+          "floor": 1280,
+          "holdS": 60,
+          "say": "Vi lyfter. Ovädret kommer från väster."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Zugspitze",
+          "peak": "Zugspitze",
+          "floor": 2455,
+          "holdS": 40,
+          "say": "Över passet nu. Det blåser upp."
+        },
+        {
+          "type": "winch",
+          "name": "Olycksplatsen vid Zugspitze",
+          "at": 1355,
+          "holdS": 25,
+          "say": "Vinschen går. Lugnt, vi har honom snart."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Zugspitze",
+          "floor": 1240,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "vandrare-mulhacen-medium-170",
+      "level": "medium",
+      "title": "Vilsen vandrare under Mulhacén",
+      "briefing": "En vandrare har gått vilse i dimman under Mulhacén. Telefonen har nästan inget batteri kvar.",
+      "area": "Mulhacén, Spanien",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Mulhacén",
+          "floor": 1490,
+          "holdS": 45,
+          "say": "Dimman ligger tät i dalen. Vi går över passet."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Mulhacén",
+          "peak": "Mulhacén",
+          "floor": 3185,
+          "holdS": 40,
+          "say": "Passet ligger strax under oss."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 3210,
+          "gate": 2080,
+          "floor": 1490
+        },
+        {
+          "type": "winch",
+          "name": "Leden under Mulhacén",
+          "at": 1450,
+          "holdS": 25,
+          "say": "Där är hon. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Mulhacén",
+          "floor": 1450,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "lavin-mulhacen-hard-170",
+      "level": "hard",
+      "title": "Lavin vid Mulhacén",
+      "briefing": "Lavin vid Mulhacén. Kamraterna har grävt fram en skadad, och fler laviner kan gå när som helst.",
+      "area": "Mulhacén, Spanien",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Mulhacén",
+          "floor": 1490,
+          "holdS": 20,
+          "say": "Lavinfara i hela området. Vi flyger högt."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Mulhacén",
+          "peak": "Mulhacén",
+          "floor": 3185,
+          "holdS": 25,
+          "say": "Håll höjden över passet, sluttningen är laddad."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 3210,
+          "gate": 2080,
+          "floor": 1490
+        },
+        {
+          "type": "valley",
+          "name": "Dalen bortom passet",
+          "floor": 1635,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Mulhacén, andra gången",
+          "peak": "Mulhacén",
+          "floor": 3185,
+          "holdS": 25,
+          "say": "Ett pass till. Ovädret tätnar."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 3210,
+          "gate": 2080,
+          "floor": 1490
+        },
+        {
+          "type": "valley",
+          "name": "Sista dalen",
+          "floor": 1635,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Mulhacén, tredje gången",
+          "peak": "Mulhacén",
+          "floor": 3185,
+          "holdS": 25,
+          "say": "Sista passet. Sedan är vi framme."
+        },
+        {
+          "type": "winch",
+          "name": "Lavinkäglan",
+          "at": 1450,
+          "holdS": 25,
+          "say": "Vinschen går. Snabbt men lugnt."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Mulhacén",
+          "floor": 1450,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "vandrare-mulhacen-easy-185",
+      "level": "easy",
+      "title": "Vilsen vandrare under Mulhacén",
+      "briefing": "En vandrare har gått vilse i dimman under Mulhacén. Telefonen har nästan inget batteri kvar.",
+      "area": "Mulhacén, Spanien",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Mulhacén",
+          "floor": 1490,
+          "holdS": 60,
+          "say": "Dimman ligger tät i dalen. Vi går över passet."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Mulhacén",
+          "peak": "Mulhacén",
+          "floor": 3005,
+          "holdS": 40,
+          "say": "Passet ligger strax under oss."
+        },
+        {
+          "type": "winch",
+          "name": "Leden under Mulhacén",
+          "at": 1925,
+          "holdS": 25,
+          "say": "Där är hon. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Mulhacén",
+          "floor": 1450,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "klattrare-fuji-medium-185",
+      "level": "medium",
+      "title": "Klättrare i nöd på Fuji",
+      "briefing": "En klättrare har fallit och hänger i repet på Fuji. Kamraten håller honom men orkar inte länge till.",
+      "area": "Fuji, Japan",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Fuji",
+          "floor": 1610,
+          "holdS": 45,
+          "say": "Vi lyfter. Väggen ligger i skugga."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Fuji",
+          "peak": "Fuji",
+          "floor": 3725,
+          "holdS": 40,
+          "say": "Över passet. Väggen syns framför oss."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 3750,
+          "gate": 2640,
+          "floor": 1735
+        },
+        {
+          "type": "winch",
+          "name": "Väggen på Fuji",
+          "at": 1925,
+          "holdS": 25,
+          "say": "Nära väggen nu. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Fuji",
+          "floor": 1570,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "hojdsjuk-fuji-hard-185",
+      "level": "hard",
+      "title": "Höjdsjuk bergsbestigare på Fuji",
+      "briefing": "En bergsbestigare på Fuji är svårt höjdsjuk och kan inte gå ned själv. Han måste ned i tjockare luft.",
+      "area": "Fuji, Japan",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Fuji",
+          "floor": 1610,
+          "holdS": 20,
+          "say": "Tunn luft där uppe. Helikoptern blir tung."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Fuji",
+          "peak": "Fuji",
+          "floor": 3725,
+          "holdS": 25,
+          "say": "Över passet. Lägret ligger på skuldran."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 3750,
+          "gate": 2640,
+          "floor": 1735
+        },
+        {
+          "type": "valley",
+          "name": "Dalen bortom passet",
+          "floor": 2195,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Fuji, andra gången",
+          "peak": "Fuji",
+          "floor": 3725,
+          "holdS": 25,
+          "say": "Ett pass till. Ovädret tätnar."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 3750,
+          "gate": 2640,
+          "floor": 1735
+        },
+        {
+          "type": "valley",
+          "name": "Sista dalen",
+          "floor": 2195,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Fuji, tredje gången",
+          "peak": "Fuji",
+          "floor": 3725,
+          "holdS": 25,
+          "say": "Sista passet. Sedan är vi framme."
+        },
+        {
+          "type": "winch",
+          "name": "Lägret på Fuji",
+          "at": 1925,
+          "holdS": 25,
+          "say": "Vinschen går. Ned med honom nu."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Fuji",
+          "floor": 1570,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "klattrare-fuji-easy-200",
+      "level": "easy",
+      "title": "Klättrare i nöd på Fuji",
+      "briefing": "En klättrare har fallit och hänger i repet på Fuji. Kamraten håller honom men orkar inte länge till.",
+      "area": "Fuji, Japan",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Fuji",
+          "floor": 1610,
+          "holdS": 60,
+          "say": "Vi lyfter. Väggen ligger i skugga."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Fuji",
+          "peak": "Fuji",
+          "floor": 3515,
+          "holdS": 40,
+          "say": "Över passet. Väggen syns framför oss."
+        },
+        {
+          "type": "winch",
+          "name": "Väggen på Fuji",
+          "at": 2435,
+          "holdS": 25,
+          "say": "Nära väggen nu. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Fuji",
+          "floor": 1570,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "klattrare-matterhorn-medium-200",
+      "level": "medium",
+      "title": "Klättrare i nöd på Matterhorn",
+      "briefing": "En klättrare har fallit och hänger i repet på Matterhorn. Kamraten håller honom men orkar inte länge till.",
+      "area": "Matterhorn, Schweiz/Italien",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Matterhorn",
+          "floor": 1890,
+          "holdS": 45,
+          "say": "Vi lyfter. Väggen ligger i skugga."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Matterhorn",
+          "peak": "Matterhorn",
+          "floor": 4215,
+          "holdS": 40,
+          "say": "Över passet. Väggen syns framför oss."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 4240,
+          "gate": 3150,
+          "floor": 2255
+        },
+        {
+          "type": "winch",
+          "name": "Väggen på Matterhorn",
+          "at": 2435,
+          "holdS": 25,
+          "say": "Nära väggen nu. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Matterhorn",
+          "floor": 1850,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "hjarta-matterhorn-hard-200",
+      "level": "hard",
+      "title": "Hjärtstopp i stugan vid Matterhorn",
+      "briefing": "En man har fått hjärtstopp i stugan vid Matterhorn. De ger hjärt- och lungräddning och väntar på oss.",
+      "area": "Matterhorn, Schweiz/Italien",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Matterhorn",
+          "floor": 1890,
+          "holdS": 20,
+          "say": "Bråttom nu. Vi tar raka vägen över passet."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Matterhorn",
+          "peak": "Matterhorn",
+          "floor": 4215,
+          "holdS": 25,
+          "say": "Över passet. Stugan ligger i nästa dal."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 4240,
+          "gate": 3150,
+          "floor": 2255
+        },
+        {
+          "type": "valley",
+          "name": "Dalen bortom passet",
+          "floor": 2705,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Matterhorn, andra gången",
+          "peak": "Matterhorn",
+          "floor": 4215,
+          "holdS": 25,
+          "say": "Ett pass till. Ovädret tätnar."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 4240,
+          "gate": 3150,
+          "floor": 2255
+        },
+        {
+          "type": "valley",
+          "name": "Sista dalen",
+          "floor": 2705,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Matterhorn, tredje gången",
+          "peak": "Matterhorn",
+          "floor": 4215,
+          "holdS": 25,
+          "say": "Sista passet. Sedan är vi framme."
+        },
+        {
+          "type": "winch",
+          "name": "Stugan vid Matterhorn",
+          "at": 2435,
+          "holdS": 25,
+          "say": "Vinschen går. Läkaren är redo."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Matterhorn",
+          "floor": 1850,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "klattrare-matterhorn-easy-220",
+      "level": "easy",
+      "title": "Klättrare i nöd på Matterhorn",
+      "briefing": "En klättrare har fallit och hänger i repet på Matterhorn. Kamraten håller honom men orkar inte länge till.",
+      "area": "Matterhorn, Schweiz/Italien",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Matterhorn",
+          "floor": 2075,
+          "holdS": 60,
+          "say": "Vi lyfter. Väggen ligger i skugga."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Matterhorn",
+          "peak": "Matterhorn",
+          "floor": 4115,
+          "holdS": 40,
+          "say": "Över passet. Väggen syns framför oss."
+        },
+        {
+          "type": "winch",
+          "name": "Väggen på Matterhorn",
+          "at": 3055,
+          "holdS": 25,
+          "say": "Nära väggen nu. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Matterhorn",
+          "floor": 2075,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "vandrare-mount-kenya-medium-220",
+      "level": "medium",
+      "title": "Vilsen vandrare under Mount Kenya",
+      "briefing": "En vandrare har gått vilse i dimman under Mount Kenya. Telefonen har nästan inget batteri kvar.",
+      "area": "Mount Kenya, Kenya",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Mount Kenya",
+          "floor": 2960,
+          "holdS": 45,
+          "say": "Dimman ligger tät i dalen. Vi går över passet."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Mount Kenya",
+          "peak": "Mount Kenya",
+          "floor": 4805,
+          "holdS": 40,
+          "say": "Passet ligger strax under oss."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 4830,
+          "gate": 3760,
+          "floor": 2960
+        },
+        {
+          "type": "winch",
+          "name": "Leden under Mount Kenya",
+          "at": 3055,
+          "holdS": 25,
+          "say": "Där är hon. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Mount Kenya",
+          "floor": 2920,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "klattrare-mount-kenya-hard-220",
+      "level": "hard",
+      "title": "Klättrare i nöd på Mount Kenya",
+      "briefing": "En klättrare har fallit och hänger i repet på Mount Kenya. Kamraten håller honom men orkar inte länge till.",
+      "area": "Mount Kenya, Kenya",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Mount Kenya",
+          "floor": 2960,
+          "holdS": 20,
+          "say": "Vi lyfter. Väggen ligger i skugga."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Mount Kenya",
+          "peak": "Mount Kenya",
+          "floor": 4805,
+          "holdS": 25,
+          "say": "Över passet. Väggen syns framför oss."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 4830,
+          "gate": 3760,
+          "floor": 2960
+        },
+        {
+          "type": "valley",
+          "name": "Dalen bortom passet",
+          "floor": 3315,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Mount Kenya, andra gången",
+          "peak": "Mount Kenya",
+          "floor": 4805,
+          "holdS": 25,
+          "say": "Ett pass till. Ovädret tätnar."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 4830,
+          "gate": 3760,
+          "floor": 2960
+        },
+        {
+          "type": "valley",
+          "name": "Sista dalen",
+          "floor": 3315,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Mount Kenya, tredje gången",
+          "peak": "Mount Kenya",
+          "floor": 4805,
+          "holdS": 25,
+          "say": "Sista passet. Sedan är vi framme."
+        },
+        {
+          "type": "winch",
+          "name": "Väggen på Mount Kenya",
+          "at": 3055,
+          "holdS": 25,
+          "say": "Nära väggen nu. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Mount Kenya",
+          "floor": 2920,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "hjarta-mont-blanc-easy-240",
+      "level": "easy",
+      "title": "Hjärtstopp i stugan vid Mont Blanc",
+      "briefing": "En man har fått hjärtstopp i stugan vid Mont Blanc. De ger hjärt- och lungräddning och väntar på oss.",
+      "area": "Mont Blanc, Alpernas högsta",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Mont Blanc",
+          "floor": 2655,
+          "holdS": 60,
+          "say": "Bråttom nu. Vi tar raka vägen över passet."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Mont Blanc",
+          "peak": "Mont Blanc",
+          "floor": 4655,
+          "holdS": 40,
+          "say": "Över passet. Stugan ligger i nästa dal."
+        },
+        {
+          "type": "winch",
+          "name": "Stugan vid Mont Blanc",
+          "at": 3615,
+          "holdS": 25,
+          "say": "Vinschen går. Läkaren är redo."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Mont Blanc",
+          "floor": 2655,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "skidakare-elbrus-medium-240",
+      "level": "medium",
+      "title": "Skadad skidåkare vid Elbrus",
+      "briefing": "Skadad skidåkare vid Elbrus. Benet är brutet och ovädret är på väg in.",
+      "area": "Elbrus, Europas högsta",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Elbrus",
+          "floor": 3200,
+          "holdS": 45,
+          "say": "Vi lyfter. Ovädret kommer från väster."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Elbrus",
+          "peak": "Elbrus",
+          "floor": 5345,
+          "holdS": 40,
+          "say": "Över passet nu. Det blåser upp."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 5370,
+          "gate": 4310,
+          "floor": 3435
+        },
+        {
+          "type": "winch",
+          "name": "Olycksplatsen vid Elbrus",
+          "at": 3615,
+          "holdS": 25,
+          "say": "Vinschen går. Lugnt, vi har honom snart."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Elbrus",
+          "floor": 3160,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "vandrare-elbrus-hard-240",
+      "level": "hard",
+      "title": "Vilsen vandrare under Elbrus",
+      "briefing": "En vandrare har gått vilse i dimman under Elbrus. Telefonen har nästan inget batteri kvar.",
+      "area": "Elbrus, Europas högsta",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Elbrus",
+          "floor": 3200,
+          "holdS": 20,
+          "say": "Dimman ligger tät i dalen. Vi går över passet."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Elbrus",
+          "peak": "Elbrus",
+          "floor": 5345,
+          "holdS": 25,
+          "say": "Passet ligger strax under oss."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 5370,
+          "gate": 4310,
+          "floor": 3435
+        },
+        {
+          "type": "valley",
+          "name": "Dalen bortom passet",
+          "floor": 3875,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Elbrus, andra gången",
+          "peak": "Elbrus",
+          "floor": 5345,
+          "holdS": 25,
+          "say": "Ett pass till. Ovädret tätnar."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 5370,
+          "gate": 4310,
+          "floor": 3435
+        },
+        {
+          "type": "valley",
+          "name": "Sista dalen",
+          "floor": 3875,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Elbrus, tredje gången",
+          "peak": "Elbrus",
+          "floor": 5345,
+          "holdS": 25,
+          "say": "Sista passet. Sedan är vi framme."
+        },
+        {
+          "type": "winch",
+          "name": "Leden under Elbrus",
+          "at": 3615,
+          "holdS": 25,
+          "say": "Där är hon. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Elbrus",
+          "floor": 3160,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "skidakare-elbrus-easy-265",
+      "level": "easy",
+      "title": "Skadad skidåkare vid Elbrus",
+      "briefing": "Skadad skidåkare vid Elbrus. Benet är brutet och ovädret är på väg in.",
+      "area": "Elbrus, Europas högsta",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Elbrus",
+          "floor": 3295,
+          "holdS": 60,
+          "say": "Vi lyfter. Ovädret kommer från väster."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Elbrus",
+          "peak": "Elbrus",
+          "floor": 5275,
+          "holdS": 40,
+          "say": "Över passet nu. Det blåser upp."
+        },
+        {
+          "type": "winch",
+          "name": "Olycksplatsen vid Elbrus",
+          "at": 4245,
+          "holdS": 25,
+          "say": "Vinschen går. Lugnt, vi har honom snart."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Elbrus",
+          "floor": 3295,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "hojdsjuk-denali-medium-265",
+      "level": "medium",
+      "title": "Höjdsjuk bergsbestigare på Denali",
+      "briefing": "En bergsbestigare på Denali är svårt höjdsjuk och kan inte gå ned själv. Han måste ned i tjockare luft.",
+      "area": "Denali, Nordamerikas högsta",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Denali",
+          "floor": 3595,
+          "holdS": 45,
+          "say": "Tunn luft där uppe. Helikoptern blir tung."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Denali",
+          "peak": "Denali",
+          "floor": 5945,
+          "holdS": 40,
+          "say": "Över passet. Lägret ligger på skuldran."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 5970,
+          "gate": 4920,
+          "floor": 4065
+        },
+        {
+          "type": "winch",
+          "name": "Lägret på Denali",
+          "at": 4245,
+          "holdS": 25,
+          "say": "Vinschen går. Ned med honom nu."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Denali",
+          "floor": 3460,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "vandrare-denali-hard-265",
+      "level": "hard",
+      "title": "Vilsen vandrare under Denali",
+      "briefing": "En vandrare har gått vilse i dimman under Denali. Telefonen har nästan inget batteri kvar.",
+      "area": "Denali, Nordamerikas högsta",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Denali",
+          "floor": 3595,
+          "holdS": 20,
+          "say": "Dimman ligger tät i dalen. Vi går över passet."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Denali",
+          "peak": "Denali",
+          "floor": 5945,
+          "holdS": 25,
+          "say": "Passet ligger strax under oss."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 5970,
+          "gate": 4920,
+          "floor": 4065
+        },
+        {
+          "type": "valley",
+          "name": "Dalen bortom passet",
+          "floor": 4495,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Denali, andra gången",
+          "peak": "Denali",
+          "floor": 5945,
+          "holdS": 25,
+          "say": "Ett pass till. Ovädret tätnar."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 5970,
+          "gate": 4920,
+          "floor": 4065
+        },
+        {
+          "type": "valley",
+          "name": "Sista dalen",
+          "floor": 4495,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Denali, tredje gången",
+          "peak": "Denali",
+          "floor": 5945,
+          "holdS": 25,
+          "say": "Sista passet. Sedan är vi framme."
+        },
+        {
+          "type": "winch",
+          "name": "Leden under Denali",
+          "at": 4245,
+          "holdS": 25,
+          "say": "Där är hon. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Denali",
+          "floor": 3460,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "hojdsjuk-kilimanjaro-easy-290",
+      "level": "easy",
+      "title": "Höjdsjuk bergsbestigare på Kilimanjaro",
+      "briefing": "En bergsbestigare på Kilimanjaro är svårt höjdsjuk och kan inte gå ned själv. Han måste ned i tjockare luft.",
+      "area": "Kilimanjaro, Afrikas högsta",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Kilimanjaro",
+          "floor": 3865,
+          "holdS": 60,
+          "say": "Tunn luft där uppe. Helikoptern blir tung."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Kilimanjaro",
+          "peak": "Kilimanjaro",
+          "floor": 5815,
+          "holdS": 40,
+          "say": "Över passet. Lägret ligger på skuldran."
+        },
+        {
+          "type": "winch",
+          "name": "Lägret på Kilimanjaro",
+          "at": 4805,
+          "holdS": 25,
+          "say": "Vinschen går. Ned med honom nu."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Kilimanjaro",
+          "floor": 3865,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "vandrare-aconcagua-medium-290",
+      "level": "medium",
+      "title": "Vilsen vandrare under Aconcagua",
+      "briefing": "En vandrare har gått vilse i dimman under Aconcagua. Telefonen har nästan inget batteri kvar.",
+      "area": "Aconcagua, Sydamerikas högsta",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Aconcagua",
+          "floor": 4165,
+          "holdS": 45,
+          "say": "Dimman ligger tät i dalen. Vi går över passet."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Aconcagua",
+          "peak": "Aconcagua",
+          "floor": 6485,
+          "holdS": 40,
+          "say": "Passet ligger strax under oss."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 6510,
+          "gate": 5480,
+          "floor": 4625
+        },
+        {
+          "type": "winch",
+          "name": "Leden under Aconcagua",
+          "at": 4805,
+          "holdS": 25,
+          "say": "Där är hon. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Aconcagua",
+          "floor": 3890,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "klattrare-aconcagua-hard-290",
+      "level": "hard",
+      "title": "Klättrare i nöd på Aconcagua",
+      "briefing": "En klättrare har fallit och hänger i repet på Aconcagua. Kamraten håller honom men orkar inte länge till.",
+      "area": "Aconcagua, Sydamerikas högsta",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Aconcagua",
+          "floor": 4165,
+          "holdS": 20,
+          "say": "Vi lyfter. Väggen ligger i skugga."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Aconcagua",
+          "peak": "Aconcagua",
+          "floor": 6485,
+          "holdS": 25,
+          "say": "Över passet. Väggen syns framför oss."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 6510,
+          "gate": 5480,
+          "floor": 4625
+        },
+        {
+          "type": "valley",
+          "name": "Dalen bortom passet",
+          "floor": 5055,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Aconcagua, andra gången",
+          "peak": "Aconcagua",
+          "floor": 6485,
+          "holdS": 25,
+          "say": "Ett pass till. Ovädret tätnar."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 6510,
+          "gate": 5480,
+          "floor": 4625
+        },
+        {
+          "type": "valley",
+          "name": "Sista dalen",
+          "floor": 5055,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Aconcagua, tredje gången",
+          "peak": "Aconcagua",
+          "floor": 6485,
+          "holdS": 25,
+          "say": "Sista passet. Sedan är vi framme."
+        },
+        {
+          "type": "winch",
+          "name": "Väggen på Aconcagua",
+          "at": 4805,
+          "holdS": 25,
+          "say": "Nära väggen nu. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Aconcagua",
+          "floor": 3890,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "vandrare-aconcagua-easy-320",
+      "level": "easy",
+      "title": "Vilsen vandrare under Aconcagua",
+      "briefing": "En vandrare har gått vilse i dimman under Aconcagua. Telefonen har nästan inget batteri kvar.",
+      "area": "Aconcagua, Sydamerikas högsta",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Aconcagua",
+          "floor": 4485,
+          "holdS": 60,
+          "say": "Dimman ligger tät i dalen. Vi går över passet."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Aconcagua",
+          "peak": "Aconcagua",
+          "floor": 6405,
+          "holdS": 40,
+          "say": "Passet ligger strax under oss."
+        },
+        {
+          "type": "winch",
+          "name": "Leden under Aconcagua",
+          "at": 5405,
+          "holdS": 25,
+          "say": "Där är hon. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Aconcagua",
+          "floor": 4485,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "klattrare-cho-oyu-medium-320",
+      "level": "medium",
+      "title": "Klättrare i nöd på Cho Oyu",
+      "briefing": "En klättrare har fallit och hänger i repet på Cho Oyu. Kamraten håller honom men orkar inte länge till.",
+      "area": "Cho Oyu, Himalaya",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Cho Oyu",
+          "floor": 4775,
+          "holdS": 45,
+          "say": "Vi lyfter. Väggen ligger i skugga."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Cho Oyu",
+          "peak": "Cho Oyu",
+          "floor": 7065,
+          "holdS": 40,
+          "say": "Över passet. Väggen syns framför oss."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 7090,
+          "gate": 6070,
+          "floor": 5235
+        },
+        {
+          "type": "winch",
+          "name": "Väggen på Cho Oyu",
+          "at": 5405,
+          "holdS": 25,
+          "say": "Nära väggen nu. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Cho Oyu",
+          "floor": 4560,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "hojdsjuk-cho-oyu-hard-320",
+      "level": "hard",
+      "title": "Höjdsjuk bergsbestigare på Cho Oyu",
+      "briefing": "En bergsbestigare på Cho Oyu är svårt höjdsjuk och kan inte gå ned själv. Han måste ned i tjockare luft.",
+      "area": "Cho Oyu, Himalaya",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Cho Oyu",
+          "floor": 4775,
+          "holdS": 20,
+          "say": "Tunn luft där uppe. Helikoptern blir tung."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Cho Oyu",
+          "peak": "Cho Oyu",
+          "floor": 7065,
+          "holdS": 25,
+          "say": "Över passet. Lägret ligger på skuldran."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 7090,
+          "gate": 6070,
+          "floor": 5235
+        },
+        {
+          "type": "valley",
+          "name": "Dalen bortom passet",
+          "floor": 5655,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Cho Oyu, andra gången",
+          "peak": "Cho Oyu",
+          "floor": 7065,
+          "holdS": 25,
+          "say": "Ett pass till. Ovädret tätnar."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 7090,
+          "gate": 6070,
+          "floor": 5235
+        },
+        {
+          "type": "valley",
+          "name": "Sista dalen",
+          "floor": 5655,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Cho Oyu, tredje gången",
+          "peak": "Cho Oyu",
+          "floor": 7065,
+          "holdS": 25,
+          "say": "Sista passet. Sedan är vi framme."
+        },
+        {
+          "type": "winch",
+          "name": "Lägret på Cho Oyu",
+          "at": 5405,
+          "holdS": 25,
+          "say": "Vinschen går. Ned med honom nu."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Cho Oyu",
+          "floor": 4560,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "klattrare-cho-oyu-easy-360",
+      "level": "easy",
+      "title": "Klättrare i nöd på Cho Oyu",
+      "briefing": "En klättrare har fallit och hänger i repet på Cho Oyu. Kamraten håller honom men orkar inte länge till.",
+      "area": "Cho Oyu, Himalaya",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Cho Oyu",
+          "floor": 5215,
+          "holdS": 60,
+          "say": "Vi lyfter. Väggen ligger i skugga."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Cho Oyu",
+          "peak": "Cho Oyu",
+          "floor": 7095,
+          "holdS": 40,
+          "say": "Över passet. Väggen syns framför oss."
+        },
+        {
+          "type": "winch",
+          "name": "Väggen på Cho Oyu",
+          "at": 6115,
+          "holdS": 25,
+          "say": "Nära väggen nu. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Cho Oyu",
+          "floor": 5215,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "hojdsjuk-cho-oyu-medium-360",
+      "level": "medium",
+      "title": "Höjdsjuk bergsbestigare på Cho Oyu",
+      "briefing": "En bergsbestigare på Cho Oyu är svårt höjdsjuk och kan inte gå ned själv. Han måste ned i tjockare luft.",
+      "area": "Cho Oyu, Himalaya",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Cho Oyu",
+          "floor": 5505,
+          "holdS": 45,
+          "say": "Tunn luft där uppe. Helikoptern blir tung."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Cho Oyu",
+          "peak": "Cho Oyu",
+          "floor": 7745,
+          "holdS": 40,
+          "say": "Över passet. Lägret ligger på skuldran."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 7770,
+          "gate": 6770,
+          "floor": 5955
+        },
+        {
+          "type": "winch",
+          "name": "Lägret på Cho Oyu",
+          "at": 6115,
+          "holdS": 25,
+          "say": "Vinschen går. Ned med honom nu."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Cho Oyu",
+          "floor": 5215,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "vandrare-cho-oyu-hard-360",
+      "level": "hard",
+      "title": "Vilsen vandrare under Cho Oyu",
+      "briefing": "En vandrare har gått vilse i dimman under Cho Oyu. Telefonen har nästan inget batteri kvar.",
+      "area": "Cho Oyu, Himalaya",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Cho Oyu",
+          "floor": 5505,
+          "holdS": 20,
+          "say": "Dimman ligger tät i dalen. Vi går över passet."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Cho Oyu",
+          "peak": "Cho Oyu",
+          "floor": 7745,
+          "holdS": 25,
+          "say": "Passet ligger strax under oss."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 7770,
+          "gate": 6770,
+          "floor": 5955
+        },
+        {
+          "type": "valley",
+          "name": "Dalen bortom passet",
+          "floor": 6365,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Cho Oyu, andra gången",
+          "peak": "Cho Oyu",
+          "floor": 7745,
+          "holdS": 25,
+          "say": "Ett pass till. Ovädret tätnar."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 7770,
+          "gate": 6770,
+          "floor": 5955
+        },
+        {
+          "type": "valley",
+          "name": "Sista dalen",
+          "floor": 6365,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Cho Oyu, tredje gången",
+          "peak": "Cho Oyu",
+          "floor": 7745,
+          "holdS": 25,
+          "say": "Sista passet. Sedan är vi framme."
+        },
+        {
+          "type": "winch",
+          "name": "Leden under Cho Oyu",
+          "at": 6115,
+          "holdS": 25,
+          "say": "Där är hon. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Cho Oyu",
+          "floor": 5215,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "hojdsjuk-cho-oyu-easy-400",
+      "level": "easy",
+      "title": "Höjdsjuk bergsbestigare på Cho Oyu",
+      "briefing": "En bergsbestigare på Cho Oyu är svårt höjdsjuk och kan inte gå ned själv. Han måste ned i tjockare luft.",
+      "area": "Cho Oyu, Himalaya",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför Cho Oyu",
+          "floor": 5855,
+          "holdS": 60,
+          "say": "Tunn luft där uppe. Helikoptern blir tung."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under Cho Oyu",
+          "peak": "Cho Oyu",
+          "floor": 7705,
+          "holdS": 40,
+          "say": "Över passet. Lägret ligger på skuldran."
+        },
+        {
+          "type": "winch",
+          "name": "Lägret på Cho Oyu",
+          "at": 6745,
+          "holdS": 25,
+          "say": "Vinschen går. Ned med honom nu."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför Cho Oyu",
+          "floor": 5855,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "vandrare-k2-medium-400",
+      "level": "medium",
+      "title": "Vilsen vandrare under K2",
+      "briefing": "En vandrare har gått vilse i dimman under K2. Telefonen har nästan inget batteri kvar.",
+      "area": "K2, Karakoram",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför K2",
+          "floor": 6135,
+          "holdS": 45,
+          "say": "Dimman ligger tät i dalen. Vi går över passet."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under K2",
+          "peak": "K2",
+          "floor": 8345,
+          "holdS": 40,
+          "say": "Passet ligger strax under oss."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 8370,
+          "gate": 7380,
+          "floor": 6575
+        },
+        {
+          "type": "winch",
+          "name": "Leden under K2",
+          "at": 6745,
+          "holdS": 25,
+          "say": "Där är hon. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför K2",
+          "floor": 5855,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "klattrare-k2-hard-400",
+      "level": "hard",
+      "title": "Klättrare i nöd på K2",
+      "briefing": "En klättrare har fallit och hänger i repet på K2. Kamraten håller honom men orkar inte länge till.",
+      "area": "K2, Karakoram",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför K2",
+          "floor": 6135,
+          "holdS": 20,
+          "say": "Vi lyfter. Väggen ligger i skugga."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under K2",
+          "peak": "K2",
+          "floor": 8345,
+          "holdS": 25,
+          "say": "Över passet. Väggen syns framför oss."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 8370,
+          "gate": 7380,
+          "floor": 6575
+        },
+        {
+          "type": "valley",
+          "name": "Dalen bortom passet",
+          "floor": 6985,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under K2, andra gången",
+          "peak": "K2",
+          "floor": 8345,
+          "holdS": 25,
+          "say": "Ett pass till. Ovädret tätnar."
+        },
+        {
+          "type": "drop",
+          "name": "Ned i dalen",
+          "from": 8370,
+          "gate": 7380,
+          "floor": 6575
+        },
+        {
+          "type": "valley",
+          "name": "Sista dalen",
+          "floor": 6985,
+          "holdS": 15
+        },
+        {
+          "type": "pass",
+          "name": "Passet under K2, tredje gången",
+          "peak": "K2",
+          "floor": 8345,
+          "holdS": 25,
+          "say": "Sista passet. Sedan är vi framme."
+        },
+        {
+          "type": "winch",
+          "name": "Väggen på K2",
+          "at": 6745,
+          "holdS": 25,
+          "say": "Nära väggen nu. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför K2",
+          "floor": 5855,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    },
+    {
+      "id": "vandrare-k2-easy-450",
+      "level": "easy",
+      "title": "Vilsen vandrare under K2",
+      "briefing": "En vandrare har gått vilse i dimman under K2. Telefonen har nästan inget batteri kvar.",
+      "area": "K2, Karakoram",
+      "legs": [
+        {
+          "type": "valley",
+          "name": "Dalen nedanför K2",
+          "floor": 6555,
+          "holdS": 60,
+          "say": "Dimman ligger tät i dalen. Vi går över passet."
+        },
+        {
+          "type": "pass",
+          "name": "Passet under K2",
+          "peak": "K2",
+          "floor": 8375,
+          "holdS": 40,
+          "say": "Passet ligger strax under oss."
+        },
+        {
+          "type": "winch",
+          "name": "Leden under K2",
+          "at": 7435,
+          "holdS": 25,
+          "say": "Där är hon. Vinschen går."
+        },
+        {
+          "type": "home",
+          "name": "Basen nedanför K2",
+          "floor": 6555,
+          "holdS": 15,
+          "say": "Patienten är ombord. Vi flyger hem."
+        }
+      ]
+    }
+  ],
+  "audio": {}
+}

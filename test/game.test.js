@@ -237,3 +237,64 @@ test('flyg igen: samma deltagare tillbaka till READY, och resultatet har dragen'
   assert.equal(game.player.name, 'Testa');
   assert.equal(game.result, null);
 });
+
+test('larmen: radion läser dem ett i taget, och ett drag tar det som läses', async () => {
+  const { missionProgram } = await import('../public/game/core/mission.js');
+  const { getHelicopter } = await import('../public/game/core/helicopters.js');
+  const { SYLARNA } = await import('./fixtures.js');
+  const { ALARM_READ_S } = await import('../public/game/core/game.js');
+  const game = new Game(cfg);
+  let t = 0;
+  game.tick(t);
+  game.setRescue(true);
+  game.openSetup();
+  game.submitSetup({ name: 'Kim', mass: 80, klass: 'Vuxen' });
+  const programs = ['a', 'b', 'c'].map((x) => missionProgram({ ...SYLARNA, id: `sylarna-${x}` }, getHelicopter('rescue')));
+  game.setAlarms(programs);
+  assert.equal(game.alarmIndex, 0);
+  for (let i = 0; i < (ALARM_READ_S + 1) / 0.05; i++) game.tick((t += 0.05));
+  assert.equal(game.alarmIndex, 1);
+  game.stroke({ t, power: 100, strokeCount: 1 });
+  assert.equal(game.exercise.id, 'sylarna-b');
+  assert.equal(game.helicopter.id, 'rescue', 'uppdragen flygs med den egna helikoptern');
+  assert.equal(game.state, 'COUNTDOWN');
+});
+
+test('uppdraget börjar i luften, och efter målgången är ett drag ett ja på "Bra uppdrag?"', async () => {
+  const { missionProgram } = await import('../public/game/core/mission.js');
+  const { getHelicopter } = await import('../public/game/core/helicopters.js');
+  const { flyGame } = await import('../public/game/core/sim.js');
+  const { autopilot } = await import('../public/game/core/autopilot.js');
+  const { SYLARNA } = await import('./fixtures.js');
+  const game = new Game(cfg);
+  game.tick(0);
+  game.setRescue(true);
+  game.openSetup();
+  game.submitSetup({ name: 'Kim', mass: 80, klass: 'Vuxen' });
+  game.choose(missionProgram(SYLARNA, getHelicopter('rescue')));
+  const ratings = [];
+  game.on('rating', (r) => ratings.push(r.rating));
+  let startH = null;
+  const pilot = autopilot();
+  flyGame(game, (s) => {
+    startH ??= s.flight.h;
+    return s.step ? Math.min(pilot(s) ?? 0, 2 * s.flight.P0) : s.flight.requiredPower();
+  });
+  assert.ok(startH > 500, `började på ${startH?.toFixed(0)} m`);
+  assert.equal(game.state, 'FINISHED');
+  assert.equal(game.result.exercise.status, 'passed');
+  assert.equal(game.result.exercise.kind, 'mission');
+  assert.match(game.log.toText(), /\nnivå: medium\n/);
+  let t = game.lastT;
+  game.stroke({ t, power: 100, strokeCount: 9001 }); // direkt efter målgången: räknas inte
+  assert.equal(game.result.rating, null);
+  for (let i = 0; i < 60; i++) game.tick((t += 0.05));
+  game.stroke({ t, power: 100, strokeCount: 9002 });
+  assert.equal(game.result.rating, true);
+  assert.deepEqual(ratings, [true]);
+  assert.match(game.log.toText(), /betyg: bra uppdrag/);
+  assert.equal(game.state, 'FINISHED', 'svaret går inte tillbaka till menyn');
+  for (let i = 0; i < 120; i++) game.tick((t += 0.05));
+  game.stroke({ t, power: 100, strokeCount: 9003 });
+  assert.equal(game.state, 'MENU');
+});

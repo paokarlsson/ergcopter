@@ -7,6 +7,7 @@
     "test": "node --test",
     "simulate": "node tools/simulate.js",
     "exercises": "node tools/exercises.js",
-    "flightlog": "node tools/flightlog.js"
+    "flightlog": "node tools/flightlog.js",
+    "pack": "node tools/pack.js"
   }
 }

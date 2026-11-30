@@ -19,6 +19,10 @@
 //                                                     [[s, h], …], pass andelen av tiden som krävs
 //   { type: 'rings', rings, tol, pass }               flyg genom ringarna: [{ t, h }], minst pass träffar
 //
+// Alla steg kan ha `name` (platsen, t.ex. "Passet under Helags"), som står först i
+// instruktionen, och `say` (radiobeskedet när steget börjar). Uppdragen (mission.js)
+// använder det, och `helper` (vem som tar över) och `cargo` (vad vinschen hämtar).
+//
 // Hämtning: under `floor` tar instruktören över och bromsar helikoptern, så att
 // den aldrig slår i marken. Utan uppflygningens stränga bedömning (strict) blir
 // det ett nytt försök i stället för underkänt.
@@ -56,13 +60,6 @@ export const EXERCISES = [
     steps: [100, 200, 300, 400].map((floor) => ({ type: 'above', floor, holdS: 12 })),
   },
   {
-    id: 'altitude',
-    name: 'Höjdflygning',
-    goal: 'Stig över 1 000 m och håll dig där i 15 s',
-    maxS: 480,
-    steps: [{ type: 'above', floor: 1000, holdS: 15 }],
-  },
-  {
     id: 'freefall',
     name: 'Fritt fall',
     goal: 'Stig till 1 000 m och sluta dra. Hämta upp först under 650 m – men före 450 m',
@@ -70,16 +67,6 @@ export const EXERCISES = [
     steps: [
       { type: 'climb', to: 1000 },
       { type: 'freefall', from: 1000, gate: 650, floor: 450 },
-    ],
-  },
-  {
-    id: 'elevator',
-    name: 'Hissen',
-    goal: 'Tre fall i rad: släpp på 700 m och hämta upp mellan 500 och 330 m',
-    maxS: 600,
-    steps: [
-      { type: 'climb', to: 700 },
-      { type: 'freefall', from: 700, gate: 500, floor: 330, reps: 3 },
     ],
   },
   {
@@ -100,62 +87,6 @@ export const EXERCISES = [
     steps: [
       { type: 'winch', at: 150, tol: 40, holdS: 15, load: 25 }, // sandsäck på 25 kg
       { type: 'above', floor: 120, holdS: 15 },
-    ],
-  },
-  {
-    id: 'engine',
-    name: 'Motorstopp',
-    goal: 'Hovra kring 400 m. När motorn stannar faller du – hämta upp när den startar igen',
-    maxS: 360,
-    steps: [{ type: 'engineout', at: 400, tol: 50, cutAfter: [4, 12], drop: 100, floor: 180 }],
-  },
-  {
-    id: 'follow',
-    name: 'Följ instruktören',
-    goal: 'Instruktören flyger bredvid dig. Håll dig i nivå med hen i 80 s',
-    maxS: 300,
-    steps: [
-      { type: 'hover', at: 150, tol: 25, holdS: 3, unscored: true },
-      {
-        type: 'follow',
-        tol: 25,
-        pass: 0.6,
-        path: [[0, 150], [8, 150], [20, 250], [30, 250], [40, 180], [50, 180], [62, 320], [72, 320], [80, 220]],
-      },
-    ],
-  },
-  {
-    id: 'clouds',
-    name: 'Molnflygning',
-    goal: 'I molnet syns ingenting. Håll dig ovanför 350 m i 30 s med bara höjdmätaren',
-    maxS: 360,
-    steps: [{ type: 'above', floor: 350, holdS: 30, blind: true }],
-  },
-  {
-    id: 'patrol',
-    name: 'Patrull',
-    goal: 'Håll dig mellan 400 och 500 m i sammanlagt 2 minuter',
-    maxS: 480,
-    steps: [
-      { type: 'climb', to: 400 },
-      { type: 'hover', at: 450, tol: 50, holdS: 120, total: true },
-    ],
-  },
-  {
-    id: 'rings',
-    name: 'Ringbanan',
-    goal: 'Flyg genom ringarna – minst 7 av 10',
-    maxS: 300,
-    steps: [
-      { type: 'hover', at: 130, tol: 30, holdS: 3, unscored: true },
-      {
-        type: 'rings',
-        tol: 30,
-        pass: 7,
-        rings: [
-          [8, 130], [16, 170], [24, 140], [32, 200], [40, 250], [48, 210], [56, 160], [64, 220], [72, 180], [80, 130],
-        ].map(([t, h]) => ({ t, h })),
-      },
     ],
   },
 ];
@@ -242,7 +173,7 @@ const STEPS = {
       s.result = { held: s.held, avgOver, stars: starsLow(share, ...STARS.above), score: -share };
       return 'done';
     },
-    text: (s) => `Håll dig ovanför ${m(s.floor)}: ${Math.floor(s.held)} av ${s.holdS} s`,
+    text: (s) => named(s, `Håll dig ovanför ${m(s.floor)}: ${Math.floor(s.held)} av ${s.holdS} s`),
   },
 
   freefall: {
@@ -303,9 +234,9 @@ const STEPS = {
     },
     text(s) {
       const prefix = (s.reps ?? 1) > 1 ? `Fall ${Math.min(s.catches.length + 1, s.reps)} av ${s.reps}: ` : '';
-      if (s.phase === 'takeover') return 'Instruktören tar över – dra för att ta tillbaka';
+      if (s.phase === 'takeover') return `${s.helper ?? 'Instruktören'} tar över – dra för att ta tillbaka`;
       if (s.feedback) return s.feedback;
-      if (s.phase === 'armed') return `${prefix}Stig till ${m(s.from)} och sluta dra`;
+      if (s.phase === 'armed') return named(s, `${prefix}Stig till ${m(s.from)} och sluta dra`);
       if (s.gateT === null) return `${prefix}Vänta – hämta upp först under ${m(s.gate)}`;
       return `${prefix}Hämta upp nu – före ${m(s.floor)}!`;
     },
@@ -321,13 +252,15 @@ const STEPS = {
       }
       if (s.held < s.holdS - EPS) return;
       f.setLoad?.(s.load);
-      ctx.event({ type: 'loaded' });
+      ctx.event({ type: 'loaded', cargo: s.cargo ?? 'sandsäcken' });
       const share = s.dev / Math.max(EPS, s.held) / s.tol;
-      s.result = { held: s.held, stars: starsLow(share, ...STARS.hover), score: -share };
+      s.result = { held: s.held, cargo: s.cargo, stars: starsLow(share, ...STARS.hover), score: -share };
       return 'done';
     },
     text: (s) =>
-      Math.abs(s.held) < EPS ? `Hovra på ${m(s.at)} ±${s.tol} m – då går vinschen` : `Vinschen går: ${Math.floor(s.held)} av ${s.holdS} s`,
+      Math.abs(s.held) < EPS
+        ? named(s, `Hovra på ${m(s.at)} ±${s.tol} m – då går vinschen`)
+        : `Vinschen går: ${Math.floor(s.held)} av ${s.holdS} s`,
   },
 
   engineout: {
@@ -433,6 +366,11 @@ export function pathHeight(path, t) {
 
 const pct = (x) => `${Math.round(x * 100)} %`;
 
+/** Instruktionen med platsen först, t.ex. "Passet under Helags – håll dig ovanför 1 600 m". */
+function named(s, text) {
+  return s.name ? `${s.name} – ${text.charAt(0).toLowerCase()}${text.slice(1)}` : text;
+}
+
 /**
  * Gör en övning, lektion eller uppflygning till ett program med moment.
  * En övning är ett moment; en lektion listar övningarnas id; uppflygningen har egna moment.
@@ -525,7 +463,7 @@ export class ExerciseRun {
     while (this.status === 'running') {
       const out = STEPS[this.step.type].update(this.step, flight, power, dt, this.ctx);
       if (out === 'done') {
-        this.results.push({ type: this.step.type, unscored: this.step.unscored, ...this.step.result });
+        this.results.push({ type: this.step.type, name: this.step.name, unscored: this.step.unscored, ...this.step.result });
         if (this.index === this.moment.steps.length - 1) this.#endMoment('passed', null, flight);
         else this.#next(flight);
         continue;
@@ -556,6 +494,7 @@ export class ExerciseRun {
     this.index++;
     const def = this.moment.steps[this.index];
     this.step = { ...def, ...STEPS[def.type].init(flight, this.ctx, def) };
+    if (def.say) this.event({ type: 'say', text: def.say }); // radiobeskedet (uppdragen)
   }
 
   #endMoment(status, reason, flight) {
@@ -672,7 +611,7 @@ export function describeResults(results) {
         case 'hover':
           return `hovrade ${Math.round(r.held)} s, i snitt ${m(r.avgDev)} från målet`;
         case 'winch':
-          return 'sandsäcken ombord';
+          return `${r.cargo ?? 'sandsäcken'} ombord`;
         case 'follow':
           return `i nivå ${pct(r.share)} av tiden`;
         case 'rings':

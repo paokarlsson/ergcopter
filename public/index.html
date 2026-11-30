@@ -565,6 +565,25 @@
           <button type="button" id="settings-reset">Återställ standard</button>
           <button type="submit" class="primary" id="settings-save">Spara</button>
         </div>
+        <h3>Uppdrag och radio</h3>
+        <p class="muted small" id="library-status" aria-live="polite"></p>
+        <div class="row">
+          <button type="button" id="pack-export">Exportera biblioteket</button>
+          <button type="button" id="pack-import-btn">Importera paket</button>
+          <input type="file" id="pack-import" accept=".json,application/json" hidden />
+          <button type="button" id="voice-library">Lägg röst på biblioteket</button>
+        </div>
+        <div class="settings-keys">
+          <label>Claude-nyckel <input type="password" id="key-claude" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" /></label>
+          <label>ElevenLabs-nyckel <input type="password" id="key-elevenlabs" autocomplete="off" spellcheck="false" /></label>
+          <label>ElevenLabs-röst (id) <input type="text" id="key-voice" autocomplete="off" spellcheck="false" /></label>
+          <button type="button" id="keys-save">Spara nycklarna</button>
+        </div>
+        <p class="muted small">
+          Med en Claude-nyckel bygger centralen nya uppdrag när biblioteket saknar något som passar, och med en
+          ElevenLabs-nyckel får radion röst. Nycklarna sparas bara i den här webbläsaren och följer aldrig med i ett
+          paket eller en flyglogg. Utan nycklar räcker paketen som följer med spelet.
+        </p>
         <h3>Topplista</h3>
         <div class="row">
           <button type="button" id="export-json">Exportera JSON</button>
